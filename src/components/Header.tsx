@@ -71,7 +71,7 @@ export function Header() {
       <header className={`site-header${scrolled ? " scrolled" : ""}`}>
         <div className="container header-inner">
           <Link className="brand" href="/" aria-label="IFH Connects — home">
-            <Image src="/assets/logo.png" alt="" width={49} height={32} priority />
+            <Image src="/assets/logo-green.png" alt="" width={49} height={32} priority />
             <span className="brand-text">
               <span className="brand-name">IFH Connects</span>
               <span className="brand-cap">Rent, stay or find an office</span>
@@ -118,7 +118,7 @@ export function Header() {
       >
         <div className="drawer-top">
           <Link className="brand" href="/">
-            <Image src="/assets/logo.png" alt="" width={49} height={32} />
+            <Image src="/assets/logo-green.png" alt="" width={49} height={32} />
             <span className="brand-text">
               <span className="brand-name">IFH Connects</span>
             </span>

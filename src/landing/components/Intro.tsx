@@ -11,7 +11,7 @@ export function Intro() {
   return (
     <div className="intro" aria-hidden="true">
       <div className="intro-inner">
-        <LogoMark className="intro-logo" sizes="150px" priority />
+        <LogoMark className="intro-logo" sizes="150px" tone="white" priority />
         <p className="intro-name intro-mask">
           <span>IFH</span>
         </p>

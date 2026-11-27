@@ -37,7 +37,7 @@ export default function Login() {
       <form className="loginCard" onSubmit={submit}>
         <div className="loginBrand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/logo.png" alt="" width={46} height={30} />
+          <img src="/assets/logo-green.png" alt="" width={46} height={30} />
           <span>iFindHouse</span>
         </div>
         <div>

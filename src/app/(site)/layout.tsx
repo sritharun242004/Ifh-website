@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Inter_Tight, Space_Mono } from "next/font/google";
+import { Hanken_Grotesk, Manrope, Montserrat } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "../globals.css";
 import { Footer } from "@/components/Footer";
@@ -8,16 +8,22 @@ import { RevealObserver } from "@/components/RevealObserver";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { SmoothScroll } from "@/components/SmoothScroll";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const interTight = Inter_Tight({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-inter-tight",
+  weight: ["600", "700", "800"],
+  variable: "--font-manrope",
   display: "swap",
 });
-const spaceMono = Space_Mono({
+const hanken = Hanken_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-space-mono",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hanken",
+  display: "swap",
+});
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -28,7 +34,7 @@ export const metadata: Metadata = {
   },
   description:
     "Find IFH-verified long-stay homes and office spaces in one clear, broker-free property platform.",
-  icons: { icon: "/assets/logo.png" },
+  icons: { icon: "/assets/logo-green.png" },
   metadataBase: new URL("https://ifindhouse.in"),
   openGraph: {
     type: "website",
@@ -54,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#9fe870",
+  themeColor: "#14453b",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -62,7 +68,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${interTight.variable} ${spaceMono.variable}`}>
+    <html lang="en-IN" className={`${manrope.variable} ${hanken.variable} ${montserrat.variable}`}>
       <body>
         <noscript>
           <style>{".reveal{opacity:1;transform:none}"}</style>

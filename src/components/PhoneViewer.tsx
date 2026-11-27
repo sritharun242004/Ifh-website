@@ -224,7 +224,7 @@ export function PhoneViewer() {
         </div>
       </div>
       <div className="float-card fc-bottom">
-        <Image src="/assets/logo.png" alt="" width={40} height={26} />
+        <Image src="/assets/logo-green.png" alt="" width={40} height={26} />
         <div>
           <strong>IFH Connects</strong>
           <small>Zero brokerage, always</small>

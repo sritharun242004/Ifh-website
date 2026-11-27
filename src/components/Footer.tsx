@@ -31,7 +31,7 @@ export function Footer() {
         </div>
       </div>
       <Link className="footer-mark" href="/" aria-label="IFH Connects — home">
-        <Image src="/assets/logo.png" alt="" width={1174} height={774} style={{ height: "auto" }} />
+        <Image src="/assets/logo-white.png" alt="" width={1174} height={774} style={{ height: "auto" }} />
         <span className="footer-mark-text">
           <strong>IFH Connects</strong>
           <small>Rent, stay or find an office</small>

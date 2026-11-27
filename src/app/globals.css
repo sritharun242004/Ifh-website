@@ -6,27 +6,30 @@
 
 /* ---------- 1. Design tokens ---------- */
 :root {
-  /* Brand green */
-  --green: #9fe870;
-  --green-active: #cdffad;
-  --green-neutral: #c5edab;
-  --green-pale: #e2f6d5;
-  --green-ink: #163300;
+  /* Brand: IFH Brand Guide v3.0 (Green) — same palette as app.ifindhouse.in */
+  --green: #14453b; /* IFH Green — primary, links, dark bands */
+  --green-active: #0e322a; /* Green Press */
+  --green-neutral: #e8eceb; /* Green Tint */
+  --green-pale: #e8eceb;
+  --green-ink: #0e322a; /* text on tint */
+  --on-green: #ffffff;
+  --green-on-dark: #b9c7c4; /* accent text on IFH Green / ink (light sage) */
+  --band: #14453b; /* dark band surface */
 
   /* Ink */
-  --ink: #0e0f0c;
-  --body: #454745;
-  --muted: #868685;
+  --ink: #1c1c1c;
+  --body: #5f5f5f; /* Slate */
+  --muted: #6b6b6b;
 
   /* Surfaces */
   --canvas: #ffffff;
-  --canvas-soft: #e8ebe6;
-  --surface-tint: #f6f8f4;
-  --border: #cfd4cc;
+  --canvas-soft: #f6f6f6; /* Mist */
+  --surface-tint: #f6f6f6;
+  --border: #ececec; /* Hairline */
 
   /* Status (always paired with text + icon) */
-  --success: #2ead4b;
-  --success-deep: #054d28;
+  --success: #1f9d55;
+  --success-deep: #166d3c;
   --warning: #ffd11a;
   --warning-deep: #b86700;
   --warning-soft: #fdf2d6;
@@ -36,10 +39,10 @@
   --accent-orange: #ffc091;
 
   /* Type */
-  /* --font-inter and --font-space-mono are provided by next/font in layout.tsx */
-  --font-display: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-ui: var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  /* --font-manrope / --font-hanken / --font-montserrat are provided by next/font in (site)/layout.tsx */
+  --font-display: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  --font-ui: var(--font-hanken), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-montserrat), ui-monospace, monospace;
 
   --fs-mega: 126px;
   --fs-xxl: 96px;
@@ -76,7 +79,7 @@
   --dur: 220ms;
   --dur-page: 300ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --focus-ring: 0 0 0 2px #fff, 0 0 0 6px rgba(159, 232, 112, 0.65);
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 6px rgba(232, 236, 235, 0.65);
 }
 
 /* ---------- 2. Base ---------- */
@@ -112,7 +115,7 @@ a {
 }
 ::selection {
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
 }
 h1,
 h2,
@@ -158,7 +161,7 @@ svg.i {
   top: -60px;
   z-index: 200;
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
   font-weight: 600;
   padding: 12px 20px;
   border-radius: var(--r-pill);
@@ -180,7 +183,7 @@ svg.i {
   margin-bottom: var(--space-4);
 }
 .on-dark .eyebrow {
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 .hero-title {
   font-weight: 900;
@@ -206,7 +209,7 @@ h2.section-title {
 }
 /* lime marker behind one key phrase */
 .mark {
-  background: linear-gradient(transparent 62%, var(--green) 62%, var(--green) 92%, transparent 92%);
+  background: linear-gradient(transparent 62%, rgba(20, 69, 59, 0.18) 62%, rgba(20, 69, 59, 0.18) 92%, transparent 92%);
   padding: 0 0.05em;
 }
 
@@ -224,7 +227,7 @@ h2.section-title {
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
-  color: var(--ink);
+  color: var(--on-green);
   background: var(--green);
   transition:
     background var(--dur) var(--ease),
@@ -233,12 +236,15 @@ h2.section-title {
 .btn:hover {
   background: var(--green-active);
   transform: translateY(-1px);
+  color: var(--on-green);
 }
 .btn-secondary {
   background: var(--canvas-soft);
+  color: var(--ink);
 }
 .btn-secondary:hover {
   background: var(--border);
+  color: var(--ink);
 }
 .btn-sm {
   min-height: 44px;
@@ -284,7 +290,7 @@ a:hover > .arrow-nudge {
   transform: translateX(4px);
 }
 .on-dark .link-arrow {
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 .btn-row {
   display: flex;
@@ -326,7 +332,7 @@ a:hover > .arrow-nudge {
 }
 .badge-best {
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
 }
 
 /* ---------- 4. Header ---------- */
@@ -367,11 +373,20 @@ a:hover > .arrow-nudge {
     background var(--dur) var(--ease);
 }
 .site-header.scrolled .header-inner {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.82);
   box-shadow: none;
 }
+/* Scrolled over light sections the bar is near-white: nav + caption switch to ink. */
+.site-header.scrolled .nav-links a,
+.site-header.scrolled .nav-links a:hover,
+.site-header.scrolled .nav-links a[aria-current="page"] {
+  color: var(--ink);
+}
+.site-header.scrolled .brand-cap {
+  color: var(--body);
+}
 
-/* Lime loading / scroll-progress bar pinned above the navbar */
+/* IFH Green loading / scroll-progress bar pinned above the navbar */
 .scroll-progress {
   position: fixed;
   top: 0;
@@ -381,7 +396,7 @@ a:hover > .arrow-nudge {
   z-index: 160;
   pointer-events: none;
   background: linear-gradient(90deg, var(--green), var(--green-active));
-  box-shadow: 0 0 10px rgba(159, 232, 112, 0.8);
+  box-shadow: 0 0 10px rgba(232, 236, 235, 0.8);
   transform-origin: 0 50%;
   transform: scaleX(0);
   animation: ifh-load 900ms var(--ease) both;
@@ -458,6 +473,7 @@ a:hover > .arrow-nudge {
   background: var(--green);
   transform: translateX(-50%) scale(0);
   transition: transform var(--dur) var(--ease);
+  color: var(--on-green);
 }
 .nav-links a:hover {
   color: #fff;
@@ -547,7 +563,7 @@ a:hover > .arrow-nudge {
 
 /* ---------- 5. Footer ---------- */
 .site-footer {
-  background: var(--ink);
+  background: var(--band);
   color: #c9ccc6;
   padding: 72px 0 0;
   overflow: hidden;
@@ -581,7 +597,7 @@ a:hover > .arrow-nudge {
   font-size: 13px;
 }
 .footer-tag {
-  color: var(--green);
+  color: var(--green-on-dark);
   font-weight: 700;
 }
 .footer-grid {
@@ -595,7 +611,7 @@ a:hover > .arrow-nudge {
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--green);
+  color: var(--green-on-dark);
   margin-bottom: 12px;
 }
 .footer-grid a {
@@ -608,7 +624,7 @@ a:hover > .arrow-nudge {
   text-decoration: none;
 }
 .footer-grid a:hover {
-  color: var(--green);
+  color: var(--green-on-dark);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -669,7 +685,7 @@ a:hover > .arrow-nudge {
   background: var(--green-pale);
 }
 .bg-ink {
-  background: var(--ink);
+  background: var(--band);
   color: #c9ccc6;
 }
 .on-dark h2,
@@ -844,15 +860,15 @@ a.chip:hover {
   overflow: hidden;
   text-decoration: none;
   color: #fff;
-  background: var(--ink);
-  box-shadow: 0 24px 48px -20px rgba(14, 15, 12, 0.35);
+  background: var(--band);
+  box-shadow: 0 24px 48px -20px rgba(28, 28, 28, 0.35);
   transition:
     transform var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease);
 }
 .door:hover {
   transform: translateY(-6px);
-  box-shadow: 0 32px 56px -20px rgba(14, 15, 12, 0.45);
+  box-shadow: 0 32px 56px -20px rgba(28, 28, 28, 0.45);
 }
 .door > img {
   position: absolute;
@@ -871,9 +887,9 @@ a.chip:hover {
   inset: 0;
   background: linear-gradient(
     to top right,
-    rgba(14, 15, 12, 0.82) 8%,
-    rgba(14, 15, 12, 0.4) 50%,
-    rgba(14, 15, 12, 0.1)
+    rgba(28, 28, 28, 0.82) 8%,
+    rgba(28, 28, 28, 0.4) 50%,
+    rgba(28, 28, 28, 0.1)
   );
 }
 .door-top,
@@ -934,11 +950,12 @@ a.chip:hover {
   height: 60px;
   border-radius: 50%;
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
   transition: background var(--dur);
 }
 .door:hover .go {
   background: var(--green-active);
+  color: var(--on-green);
 }
 .door .go svg {
   transition: transform var(--dur) var(--ease);
@@ -1019,6 +1036,7 @@ a.chip:hover {
 .bento .card.lime {
   background: var(--green);
   border-color: var(--green);
+  color: var(--on-green);
 }
 .bento .card.lime .icon-box {
   background: rgba(255, 255, 255, 0.35);
@@ -1031,8 +1049,9 @@ a.chip:hover {
   border-color: var(--canvas-soft);
 }
 .bento .card.dark {
-  background: var(--ink);
+  background: var(--band);
   border-color: var(--ink);
+  color: var(--on-green);
 }
 .bento .card.dark h3 {
   color: #fff;
@@ -1063,7 +1082,7 @@ a.chip:hover {
 }
 .compare > div.ifh {
   background: var(--green);
-  color: var(--green-ink);
+  color: var(--on-green);
 }
 .compare .who {
   font-family: var(--font-mono);
@@ -1095,13 +1114,13 @@ a.chip:hover {
   font-weight: 700;
   font-size: clamp(88px, 16vw, var(--fs-mega));
   line-height: 1;
-  color: var(--green);
+  color: var(--green-on-dark);
   letter-spacing: -0.04em;
 }
 h2 em,
 .on-dark em {
   font-style: normal;
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 
 /* City tiles */
@@ -1131,7 +1150,7 @@ h2 em,
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(14, 15, 12, 0.8), rgba(14, 15, 12, 0) 55%);
+  background: linear-gradient(to top, rgba(28, 28, 28, 0.8), rgba(28, 28, 28, 0) 55%);
 }
 .city span {
   position: absolute;
@@ -1205,6 +1224,7 @@ h2 em,
   height: 3px;
   background: var(--green);
   z-index: 1;
+  color: var(--on-green);
 }
 .timeline .step:last-child::after {
   display: none;
@@ -1267,7 +1287,7 @@ h2 em,
   margin: 0 0 10px;
 }
 .legal h1 {
-  font-family: var(--font-inter-tight), var(--font-display);
+  font-family: var(--font-manrope), var(--font-display);
   font-size: clamp(2rem, 5vw, 3rem);
   line-height: 1.05;
   color: var(--ink);
@@ -1279,7 +1299,7 @@ h2 em,
   margin: 0 0 36px;
 }
 .legal h2 {
-  font-family: var(--font-inter-tight), var(--font-display);
+  font-family: var(--font-manrope), var(--font-display);
   font-size: 1.25rem;
   color: var(--ink);
   margin: 36px 0 10px;
@@ -1346,7 +1366,7 @@ h2 em,
     position: relative;
     transform: perspective(1200px) rotateX(10deg) rotateY(-18deg) scale(1);
     transform-origin: center;
-    box-shadow: 0 1px 2px rgba(14, 15, 12, 0.18);
+    box-shadow: 0 1px 2px rgba(28, 28, 28, 0.18);
     transition:
       opacity var(--dur) var(--ease) calc(var(--i, 0) * 60ms),
       transform 0.7s cubic-bezier(0.22, 1.25, 0.36, 1),
@@ -1357,8 +1377,8 @@ h2 em,
     z-index: 2;
     transform: perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1.06);
     box-shadow:
-      0 30px 60px -24px rgba(22, 51, 0, 0.45),
-      0 8px 20px -8px rgba(14, 15, 12, 0.2);
+      0 30px 60px -24px rgba(20, 69, 59, 0.45),
+      0 8px 20px -8px rgba(28, 28, 28, 0.2);
   }
   .listing-grid:has(.listing:hover) .listing.reveal.in:not(:hover) {
     filter: brightness(0.6);
@@ -1575,12 +1595,12 @@ h2 em,
 .device .screen {
   height: 160px;
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--band);
   margin-bottom: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--green);
+  color: var(--on-green);
 }
 .device .screen svg.i {
   width: 56px;
@@ -1632,7 +1652,7 @@ h2 em,
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--ink);
+  background: var(--band);
   color: #fff;
   border-radius: var(--r-card);
   padding: 16px;
@@ -1641,7 +1661,7 @@ h2 em,
   font-family: var(--font-mono);
   font-size: 40px;
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-on-dark);
   line-height: 1;
 }
 .status-line {
@@ -1674,6 +1694,7 @@ h2 em,
 .strip .icon-box {
   background: var(--green);
   flex: none;
+  color: var(--on-green);
 }
 .strip h3 {
   font-size: 20px;
@@ -1743,7 +1764,7 @@ a.post:hover {
   text-align: left;
 }
 .faq-item {
-  background: #e2f6d5;
+  background: #e8eceb;
   border: 1px solid transparent;
   border-radius: 28px;
   padding: 0 10px 0 24px;
@@ -1755,7 +1776,7 @@ a.post:hover {
 .faq-item:has(.faq-q[aria-expanded="true"]) {
   background: #fff;
   border-color: var(--border);
-  box-shadow: 0 14px 30px -22px rgba(22, 51, 0, 0.35);
+  box-shadow: 0 14px 30px -22px rgba(20, 69, 59, 0.35);
 }
 .faq-q {
   width: 100%;
@@ -1787,11 +1808,12 @@ a.post:hover {
 .faq-q .pm::after {
   content: "";
   position: absolute;
-  background: var(--ink);
+  background: var(--band);
   left: 50%;
   top: 50%;
   border-radius: 2px;
   transform: translate(-50%, -50%);
+  color: var(--on-green);
 }
 .faq-q .pm::before {
   width: 14px;
@@ -1804,7 +1826,7 @@ a.post:hover {
 }
 /* open: the plus turns into a cross on a tinted circle */
 .faq-q[aria-expanded="true"] .pm {
-  background: #e2f6d5;
+  background: #e8eceb;
   transform: rotate(45deg);
 }
 .faq-a {
@@ -1829,23 +1851,23 @@ a.post:hover {
   min-height: 52px;
   padding: 0 22px;
   border-radius: var(--r-pill);
-  background: var(--ink);
+  background: var(--band);
   color: #fff;
   font-weight: 600;
   text-decoration: none;
-  box-shadow: 0 8px 28px rgba(14, 15, 12, 0.28);
+  box-shadow: 0 8px 28px rgba(28, 28, 28, 0.28);
   transition: transform var(--dur) var(--ease);
 }
 .ask-ifh:hover {
   transform: translateY(-2px);
 }
 .ask-ifh svg.i {
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 .ask-ifh:focus-visible {
   box-shadow:
     0 0 0 2px #fff,
-    0 0 0 6px rgba(159, 232, 112, 0.9);
+    0 0 0 6px rgba(232, 236, 235, 0.9);
 }
 
 /* ---------- 9. Motion ---------- */
@@ -2082,7 +2104,7 @@ a.post:hover {
   backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--r-card);
-  box-shadow: 0 8px 28px rgba(14, 15, 12, 0.12);
+  box-shadow: 0 8px 28px rgba(28, 28, 28, 0.12);
 }
 .float-card small {
   display: block;
@@ -2097,7 +2119,7 @@ a.post:hover {
   line-height: 1.3;
 }
 .float-card > svg.i {
-  color: var(--green-ink);
+  color: var(--on-green);
   background: var(--green);
   border-radius: 50%;
   padding: 6px;
@@ -2143,7 +2165,7 @@ a.post:hover {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--ink);
+  color: var(--on-green);
   background: var(--green);
   padding: 8px 14px;
   border-radius: var(--r-pill);
@@ -2272,7 +2294,7 @@ a.post:hover {
 .price-grid .plan.in:hover,
 .price-grid .plan.in:focus-within {
   transform: scale(1.05);
-  box-shadow: 0 28px 56px -22px rgba(14, 15, 12, 0.35);
+  box-shadow: 0 28px 56px -22px rgba(28, 28, 28, 0.35);
   z-index: 3;
 }
 .plan-btn {
@@ -2282,15 +2304,17 @@ a.post:hover {
 }
 .plan.best .plan-btn {
   background: var(--green);
+  color: var(--on-green);
 }
 .plan-btn:hover {
   background: var(--green-active);
+  color: var(--on-green);
 }
 .btn-go {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--band);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -2382,7 +2406,7 @@ a.post:hover {
 }
 .feature-bento .card.dark {
   background:
-    radial-gradient(circle at 100% 0%, rgba(159, 232, 112, 0.4), transparent 60%), var(--ink);
+    radial-gradient(circle at 100% 0%, rgba(232, 236, 235, 0.4), transparent 60%), var(--ink);
   border-color: var(--ink);
 }
 .feature-bento .card .icon-box {
@@ -2396,10 +2420,11 @@ a.post:hover {
 .feature-bento .card.dark .icon-box {
   background: var(--green);
   box-shadow: none;
+  color: var(--on-green);
 }
 .feature-bento .card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 36px -18px rgba(22, 51, 0, 0.35);
+  box-shadow: 0 18px 36px -18px rgba(20, 69, 59, 0.35);
 }
 @media (prefers-reduced-motion: reduce) {
   .feature-bento .card:hover {
@@ -2487,6 +2512,7 @@ a.post:hover {
 }
 .pill-link:hover {
   background: var(--green);
+  color: var(--on-green);
 }
 .platform-block {
   margin-top: clamp(56px, 7vw, 96px);
@@ -2514,7 +2540,7 @@ a.post:hover {
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 18px 40px -22px rgba(22, 51, 0, 0.45);
+    0 18px 40px -22px rgba(20, 69, 59, 0.45);
   transform-origin: 50% 60%;
   will-change: transform;
 }
@@ -2523,7 +2549,7 @@ a.post:hover {
   top: 22px;
   left: 24px;
   background: rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 0 1px rgba(22, 51, 0, 0.08);
+  box-shadow: 0 0 0 1px rgba(20, 69, 59, 0.08);
 }
 .stack-card h3 {
   color: var(--ink);
@@ -2549,6 +2575,7 @@ a.post:hover {
 }
 .stack-card.is-dark .icon-box {
   background: var(--green);
+  color: var(--on-green);
 }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .stack-grid {
@@ -2649,7 +2676,7 @@ a.post:hover {
   right: -120px;
   top: -140px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(159, 232, 112, 0.5), transparent 68%);
+  background: radial-gradient(circle, rgba(232, 236, 235, 0.5), transparent 68%);
   animation: duo-drift 7s ease-in-out infinite alternate;
 }
 .duo .card:nth-child(2)::before {
@@ -2678,7 +2705,7 @@ a.post:hover {
 .duo .card:hover {
   transform: translateY(-8px);
   border-color: var(--green);
-  box-shadow: 0 28px 50px -28px rgba(22, 51, 0, 0.45);
+  box-shadow: 0 28px 50px -28px rgba(20, 69, 59, 0.45);
 }
 @keyframes duo-float {
   50% {
@@ -2739,7 +2766,7 @@ a.post:hover {
 .find-card:hover {
   transform: translateY(-8px);
   border-color: var(--green);
-  box-shadow: 0 28px 50px -28px rgba(22, 51, 0, 0.45);
+  box-shadow: 0 28px 50px -28px rgba(20, 69, 59, 0.45);
 }
 .find-photo {
   position: relative;
@@ -2758,7 +2785,7 @@ a.post:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(14, 15, 12, 0.78), rgba(14, 15, 12, 0) 62%);
+  background: linear-gradient(to top, rgba(28, 28, 28, 0.78), rgba(28, 28, 28, 0) 62%);
 }
 .find-photo h3 {
   position: absolute;
@@ -2780,7 +2807,7 @@ a.post:hover {
   height: 48px;
   border-radius: 14px;
   background: var(--green);
-  color: var(--green-ink);
+  color: var(--on-green);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2817,7 +2844,7 @@ a.post:hover {
   bottom: 16px;
   left: calc(26px + var(--ball) + 14px);
   width: 14px;
-  background: linear-gradient(90deg, rgba(14, 15, 12, 0.14), transparent);
+  background: linear-gradient(90deg, rgba(28, 28, 28, 0.14), transparent);
   pointer-events: none;
 }
 .find-rail li {
@@ -2849,7 +2876,7 @@ a.post:hover {
   background: var(--green);
   box-shadow:
     0 0 0 4px #fff,
-    0 6px 14px -6px rgba(22, 51, 0, 0.45);
+    0 6px 14px -6px rgba(20, 69, 59, 0.45);
   font-size: clamp(20px, 2.2vw, 26px);
   font-weight: 800;
   line-height: 1;
@@ -2857,6 +2884,7 @@ a.post:hover {
     background 0.4s var(--ease),
     color 0.4s var(--ease),
     box-shadow 0.4s var(--ease);
+  color: var(--on-green);
 }
 /* little pointer toward the bar */
 .find-ball::after {
@@ -2888,20 +2916,22 @@ a.post:hover {
     background 0.4s var(--ease),
     color 0.4s var(--ease),
     padding 0.4s var(--ease);
+  color: var(--on-green);
 }
 /* hover / focus: gap closes, badge sits inside the bar, both turn lime as one pill */
 .find-item:hover,
 .find-item:focus-visible {
   --gap: calc(var(--ball) * -0.5);
-  color: var(--green);
+  color: var(--green-on-dark);
   outline: none;
   transform: translateX(6px);
-  filter: drop-shadow(0 12px 12px rgba(22, 51, 0, 0.25));
+  filter: drop-shadow(0 12px 12px rgba(20, 69, 59, 0.25));
 }
 .find-item:hover .find-ball,
 .find-item:focus-visible .find-ball {
   background: var(--green-ink);
   box-shadow: 0 0 0 4px var(--green-ink);
+  color: var(--on-green);
 }
 .find-item:hover .find-ball::after,
 .find-item:focus-visible .find-ball::after {
@@ -2911,6 +2941,7 @@ a.post:hover {
 .find-item:focus-visible .find-pill {
   background: var(--green-ink);
   padding-left: calc(var(--ball) * 0.5 + 18px);
+  color: var(--on-green);
 }
 /* rows slide in one after another when the card scrolls into view */
 .find-card.in .find-rail li {
@@ -2967,7 +2998,7 @@ a.post:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(14, 15, 12, 0) 78%, var(--ink) 100%);
+  background: linear-gradient(180deg, rgba(28, 28, 28, 0) 78%, var(--ink) 100%);
 }
 .bi-head {
   margin-bottom: clamp(28px, 4vw, 48px);
@@ -3003,10 +3034,10 @@ a.post:hover {
   color: rgba(255, 255, 255, 0.4);
 }
 .bi-row.is-ifh .bi-big {
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 .bi-row.is-ifh .bi-word {
-  color: rgba(159, 232, 112, 0.45);
+  color: rgba(232, 236, 235, 0.45);
 }
 .bi-note {
   flex: none;
@@ -3068,8 +3099,8 @@ a.post:hover {
   font-size: 11px;
 }
 .bi-row.is-ifh .bi-note {
-  color: var(--green);
-  border-color: rgba(159, 232, 112, 0.6);
+  color: var(--green-on-dark);
+  border-color: rgba(232, 236, 235, 0.6);
 }
 .bi-line {
   width: 100%;
@@ -3272,7 +3303,7 @@ a.post:hover {
   }
   .hero-home .phone-stage::before {
     inset: 4% 22% 4%;
-    background: radial-gradient(closest-side, rgba(159, 232, 112, 0.35), transparent 75%);
+    background: radial-gradient(closest-side, rgba(232, 236, 235, 0.35), transparent 75%);
   }
   .hero-home .fc-top {
     top: calc(var(--phone-top) + 34%);
@@ -3510,11 +3541,11 @@ a.post:hover {
 .hl-green {
   background: linear-gradient(
     100deg,
-    #5fbf2a 0%,
-    #9fe870 30%,
-    #cdffad 50%,
-    #9fe870 70%,
-    #5fbf2a 100%
+    #14453b 0%,
+    #14453b 30%,
+    #3d6b61 50%,
+    #14453b 70%,
+    #14453b 100%
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;
@@ -3585,9 +3616,9 @@ a.post:hover {
   margin-bottom: 16px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: #e2f6d5;
+  background: #e8eceb;
   color: var(--green-ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-hanken), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: -0.005em;
@@ -3616,7 +3647,7 @@ a.post:hover {
   place-items: center;
   border-radius: 50%;
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
 }
 .about-steps p {
   margin: 0;
@@ -3662,7 +3693,7 @@ a.post:hover {
   height: 100%;
 }
 .wheel-arc circle {
-  stroke: rgba(14, 15, 12, 0.18);
+  stroke: rgba(28, 28, 28, 0.18);
   stroke-width: 1.5;
 }
 .wheel-ring {
@@ -3684,7 +3715,7 @@ a.post:hover {
   background: none;
   border: 0;
   cursor: pointer;
-  color: rgba(14, 15, 12, 0.5);
+  color: rgba(28, 28, 28, 0.5);
   transition:
     transform 0.9s var(--ease),
     opacity 0.6s var(--ease);
@@ -3720,7 +3751,8 @@ a.post:hover {
   height: 16px;
   margin-left: -8px;
   background: var(--green);
-  box-shadow: 0 0 0 5px rgba(159, 232, 112, 0.35);
+  box-shadow: 0 0 0 5px rgba(232, 236, 235, 0.35);
+  color: var(--on-green);
 }
 .wheel-tick.is-active .wheel-num {
   font-size: clamp(64px, 9vw, 96px);
@@ -3795,15 +3827,15 @@ a.post:hover {
   padding: 9px 18px;
   border-radius: 999px;
   background: var(--green);
-  color: var(--ink);
-  box-shadow: 0 6px 18px -8px rgba(22, 51, 0, 0.45);
+  color: var(--on-green);
+  box-shadow: 0 6px 18px -8px rgba(20, 69, 59, 0.45);
 }
 
-/* Tenant hero: "Skip the broker." in lime green text (no highlighter bar) */
+/* Tenant hero (light photo): "Skip the broker." in IFH Green text (no highlighter bar) */
 .hero-bg .hero-title .mark {
   background: none;
   color: var(--green);
-  text-shadow: 0 2px 14px rgba(22, 51, 0, 0.35);
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.6);
 }
 
 /* Tenant hero on laptop/desktop: the photo fills the whole first screen */
@@ -3878,8 +3910,8 @@ a.post:hover {
 .cta-mq {
   position: relative;
   padding: 20px 0;
-  background: linear-gradient(90deg, #e9f8dc 0%, #e2f6d5 50%, #e9f8dc 100%);
-  border-block: 1px solid rgba(22, 51, 0, 0.1);
+  background: linear-gradient(90deg, #f6f6f6 0%, #e8eceb 50%, #f6f6f6 100%);
+  border-block: 1px solid rgba(20, 69, 59, 0.1);
 }
 .cta-mq-inner {
   display: flex;
@@ -3923,7 +3955,7 @@ a.post:hover {
   margin-left: 0.2em;
 }
 .mq-soft {
-  color: rgba(22, 51, 0, 0.55);
+  color: rgba(20, 69, 59, 0.55);
 }
 .mq-sep {
   flex: none;
@@ -3931,7 +3963,8 @@ a.post:hover {
   height: 0.3em;
   border-radius: 50%;
   background: var(--green);
-  box-shadow: 0 0 0 0.1em rgba(22, 51, 0, 0.16);
+  box-shadow: 0 0 0 0.1em rgba(20, 69, 59, 0.16);
+  color: var(--on-green);
 }
 .cta-mq-actions {
   flex: none;
@@ -3989,7 +4022,7 @@ a.post:hover {
 .visit {
   overflow-x: clip;
   background:
-    radial-gradient(50% 60% at 100% 0%, rgba(159, 232, 112, 0.3), transparent 70%),
+    radial-gradient(50% 60% at 100% 0%, rgba(232, 236, 235, 0.3), transparent 70%),
     linear-gradient(180deg, #fff 0%, #f1f5ea 100%);
 }
 .visit-grid {
@@ -4034,7 +4067,7 @@ a.post:hover {
   border: 1px solid var(--border);
   border-radius: 28px;
   padding: clamp(18px, 2.4vw, 28px);
-  box-shadow: 0 30px 60px -36px rgba(22, 51, 0, 0.45);
+  box-shadow: 0 30px 60px -36px rgba(20, 69, 59, 0.45);
 }
 .vc-head {
   display: flex;
@@ -4067,6 +4100,7 @@ a.post:hover {
 .vc-nav:hover:not(:disabled) {
   background: var(--green);
   transform: scale(1.08);
+  color: var(--on-green);
 }
 .vc-nav:disabled {
   opacity: 0.35;
@@ -4116,11 +4150,11 @@ a.post:hover {
   border-color: var(--green);
 }
 .vc-day.is-picked {
-  background: linear-gradient(150deg, #163300, #3f8a16);
-  color: var(--green);
+  background: linear-gradient(150deg, #0e322a, #14453b);
+  color: var(--green-on-dark);
   border-color: transparent;
   transform: scale(1.06);
-  box-shadow: 0 10px 18px -10px rgba(22, 51, 0, 0.6);
+  box-shadow: 0 10px 18px -10px rgba(20, 69, 59, 0.6);
 }
 .vc-day:disabled {
   color: #b4b9ad;
@@ -4174,6 +4208,7 @@ a.post:hover {
 .vc-chip.is-picked {
   background: var(--green);
   border-color: var(--green);
+  color: var(--on-green);
 }
 .vc-cta {
   width: 100%;
@@ -4192,7 +4227,7 @@ a.post:hover {
   border: 6px solid #fff;
   border-radius: 24px;
   background: var(--canvas-soft);
-  box-shadow: 0 24px 40px -22px rgba(22, 51, 0, 0.55);
+  box-shadow: 0 24px 40px -22px rgba(20, 69, 59, 0.55);
   transition:
     transform 0.6s var(--ease),
     z-index 0s;
@@ -4244,7 +4279,7 @@ a.post:hover {
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 12px 28px -12px rgba(14, 15, 12, 0.35);
+  box-shadow: 0 12px 28px -12px rgba(28, 28, 28, 0.35);
   animation: duo-float 4s ease-in-out infinite;
 }
 .vc-badge small {
@@ -4266,7 +4301,7 @@ a.post:hover {
   place-items: center;
   border-radius: 50%;
   background: var(--green);
-  color: var(--green-ink);
+  color: var(--on-green);
 }
 .vc-badge-icon svg.i {
   width: 18px;
@@ -4326,9 +4361,9 @@ a.post:hover {
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(50% 70% at 8% 100%, rgba(159, 232, 112, 0.22), transparent 70%),
+    radial-gradient(50% 70% at 8% 100%, rgba(232, 236, 235, 0.22), transparent 70%),
     radial-gradient(40% 60% at 100% 0%, rgba(63, 138, 22, 0.28), transparent 70%),
-    linear-gradient(180deg, #0e0f0c 0%, #14210a 100%);
+    linear-gradient(180deg, #14453b 0%, #0e322a 100%);
 }
 /* same ruled-rows format as the brokerage maths, with a short line under each statement */
 .owner-bi .bi-main {
@@ -4360,7 +4395,7 @@ a.post:hover {
 }
 .owner-bi .bi-row:hover .bi-note {
   background: var(--green);
-  color: var(--green-ink);
+  color: var(--on-green);
   border-color: var(--green);
 }
 @media (max-width: 899px) {
@@ -4373,7 +4408,7 @@ a.post:hover {
 .owner-flow {
   overflow-x: clip; /* keeps the glow blobs from adding sideways scroll without breaking sticky */
   background:
-    radial-gradient(50% 60% at 0% 100%, rgba(159, 232, 112, 0.3), transparent 70%),
+    radial-gradient(50% 60% at 0% 100%, rgba(232, 236, 235, 0.3), transparent 70%),
     linear-gradient(180deg, #fff 0%, #f3f7ec 100%);
 }
 .flow-grid {
@@ -4420,14 +4455,14 @@ a.post:hover {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: linear-gradient(150deg, #163300, #3f8a16);
-  color: var(--green);
+  background: linear-gradient(150deg, #0e322a, #14453b);
+  color: var(--green-on-dark);
   font-family: var(--font-mono);
   font-size: 24px;
   font-weight: 700;
   box-shadow:
     0 0 0 5px #fff,
-    0 12px 22px -10px rgba(22, 51, 0, 0.55);
+    0 12px 22px -10px rgba(20, 69, 59, 0.55);
   transition: transform 0.5s var(--ease);
 }
 .flow-step:hover .flow-dot {
@@ -4446,7 +4481,7 @@ a.post:hover {
 .flow-step:hover .flow-card {
   transform: translateX(6px);
   border-color: var(--green);
-  box-shadow: 0 18px 34px -22px rgba(22, 51, 0, 0.5);
+  box-shadow: 0 18px 34px -22px rgba(20, 69, 59, 0.5);
 }
 .flow-card h3 {
   margin: 0 0 6px;
@@ -4469,9 +4504,9 @@ a.post:hover {
   backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    0 30px 60px -28px rgba(22, 51, 0, 0.6),
+    0 30px 60px -28px rgba(20, 69, 59, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    inset 0 0 40px rgba(159, 232, 112, 0.08);
+    inset 0 0 40px rgba(232, 236, 235, 0.08);
   color: #fff;
 }
 /* soft colour blobs behind the glass so the blur has something to show */
@@ -4492,7 +4527,7 @@ a.post:hover {
   height: 340px;
   right: -60px;
   top: 4%;
-  background: radial-gradient(circle, rgba(159, 232, 112, 0.85), transparent 68%);
+  background: radial-gradient(circle, rgba(232, 236, 235, 0.85), transparent 68%);
 }
 .flow-grid::after {
   width: 300px;
@@ -4510,7 +4545,7 @@ a.post:hover {
   right: -140px;
   top: -160px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(159, 232, 112, 0.5), transparent 68%);
+  background: radial-gradient(circle, rgba(232, 236, 235, 0.5), transparent 68%);
   animation: duo-drift 7s ease-in-out infinite alternate;
 }
 .flow-pill {
@@ -4518,7 +4553,7 @@ a.post:hover {
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
@@ -4576,7 +4611,7 @@ a.post:hover {
   border-radius: 16px;
   color: #fff;
   /* frosted strip over the photo */
-  background: rgba(22, 51, 0, 0.42);
+  background: rgba(20, 69, 59, 0.42);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -4590,7 +4625,7 @@ a.post:hover {
   place-items: center;
   border-radius: 14px;
   background: var(--green);
-  color: var(--green-ink);
+  color: var(--on-green);
 }
 .flow-tile h4 {
   margin: 0;
@@ -4668,7 +4703,7 @@ a.post:hover {
 /* Owner "Three good reasons": big numerals; hover opens one on laptops, a tap on phones */
 .why-section {
   background:
-    radial-gradient(60% 80% at 85% 0%, rgba(159, 232, 112, 0.38), transparent 70%),
+    radial-gradient(60% 80% at 85% 0%, rgba(232, 236, 235, 0.38), transparent 70%),
     linear-gradient(160deg, #f1f5ea 0%, #e3efd4 100%);
 }
 .why-rail {
@@ -4686,13 +4721,13 @@ a.post:hover {
     align-items: flex-start;
     gap: 18px;
     padding: 18px 0 22px;
-    border-top: 2px solid rgba(22, 51, 0, 0.18);
+    border-top: 2px solid rgba(20, 69, 59, 0.18);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: border-color 0.5s var(--ease);
   }
   .why-item.is-open {
-    border-image: linear-gradient(90deg, #163300, #5fbf2a 55%, #9fe870) 1;
+    border-image: linear-gradient(90deg, #0e322a, #14453b 55%, #b9c7c4) 1;
     border-top-width: 2px;
   }
   .why-num {
@@ -4702,13 +4737,13 @@ a.post:hover {
     font-weight: 800;
     line-height: 0.9;
     letter-spacing: -0.04em;
-    color: rgba(22, 51, 0, 0.16);
+    color: rgba(20, 69, 59, 0.16);
     transition:
       color 0.5s var(--ease),
       transform 0.5s var(--ease);
   }
   .why-item.is-open .why-num {
-    background: linear-gradient(160deg, #0e2a00 10%, #3f8a16 60%, #9fe870 100%);
+    background: linear-gradient(160deg, #0e322a 10%, #14453b 60%, #2f6a5d 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -4726,7 +4761,7 @@ a.post:hover {
     font-size: 20px;
     font-weight: 800;
     letter-spacing: -0.01em;
-    color: rgba(14, 15, 12, 0.5);
+    color: rgba(28, 28, 28, 0.5);
     transition: color 0.4s var(--ease);
   }
   .why-item.is-open .why-body h3 {
@@ -4757,7 +4792,7 @@ a.post:hover {
     justify-content: center;
     border-radius: 13px;
     background: var(--green);
-    color: var(--green-ink);
+    color: var(--on-green);
     margin-bottom: 14px;
   }
   .why-body p {
@@ -4781,7 +4816,7 @@ a.post:hover {
     align-items: center;
     gap: clamp(20px, 2.4vw, 36px);
     padding-top: 34px;
-    border-top: 2px solid rgba(22, 51, 0, 0.18);
+    border-top: 2px solid rgba(20, 69, 59, 0.18);
     overflow: hidden;
     outline: none;
     cursor: default;
@@ -4795,7 +4830,7 @@ a.post:hover {
     font-weight: 800;
     line-height: 0.95;
     letter-spacing: -0.04em;
-    color: rgba(22, 51, 0, 0.16);
+    color: rgba(20, 69, 59, 0.16);
     transition:
       color 0.5s var(--ease),
       transform 0.7s var(--ease);
@@ -4817,7 +4852,7 @@ a.post:hover {
     justify-content: center;
     border-radius: 14px;
     background: var(--green);
-    color: var(--green-ink);
+    color: var(--on-green);
     margin-bottom: 18px;
   }
   .why-body h3 {
@@ -4838,7 +4873,7 @@ a.post:hover {
     .why-rail:not(:hover, :focus-within) .why-item:first-child
   ) {
     flex-grow: 3.4;
-    border-image: linear-gradient(90deg, #163300, #5fbf2a 55%, #9fe870) 1;
+    border-image: linear-gradient(90deg, #0e322a, #14453b 55%, #b9c7c4) 1;
     border-top-width: 2px;
   }
   :is(
@@ -4847,7 +4882,7 @@ a.post:hover {
       .why-rail:not(:hover, :focus-within) .why-item:first-child
     )
     .why-num {
-    background: linear-gradient(160deg, #0e2a00 10%, #3f8a16 60%, #9fe870 100%);
+    background: linear-gradient(160deg, #0e322a 10%, #14453b 60%, #2f6a5d 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -4878,18 +4913,20 @@ a.post:hover {
   background:
     linear-gradient(
       90deg,
-      rgba(14, 15, 12, 0.72) 0%,
-      rgba(14, 15, 12, 0.38) 55%,
-      rgba(14, 15, 12, 0.12) 100%
+      rgba(28, 28, 28, 0.72) 0%,
+      rgba(28, 28, 28, 0.38) 55%,
+      rgba(28, 28, 28, 0.12) 100%
     ),
-    linear-gradient(180deg, rgba(14, 15, 12, 0.25), rgba(14, 15, 12, 0) 30%);
+    linear-gradient(180deg, rgba(28, 28, 28, 0.25), rgba(28, 28, 28, 0) 30%);
 }
 .hero-owner .hero-title {
   color: #fff;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
 }
 .hero-owner .hero-title .mark {
-  text-shadow: 0 2px 14px rgba(22, 51, 0, 0.45);
+  /* dark photo overlay: light sage, not IFH Green (which would vanish) */
+  color: var(--green-on-dark);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
 }
 .hero-owner .btn-row {
   margin-top: 28px;
@@ -4904,7 +4941,7 @@ a.post:hover {
 }
 @media (max-width: 599px) {
   .hero-owner::before {
-    background: linear-gradient(180deg, rgba(14, 15, 12, 0.55), rgba(14, 15, 12, 0.4));
+    background: linear-gradient(180deg, rgba(28, 28, 28, 0.55), rgba(28, 28, 28, 0.4));
   }
   .hero-owner .hero-grid {
     gap: 32px;
@@ -4925,8 +4962,8 @@ section[aria-labelledby="otools-h"] .eyebrow {
   padding: 9px 18px;
   border-radius: 999px;
   background: var(--green);
-  color: var(--ink);
-  box-shadow: 0 6px 18px -8px rgba(22, 51, 0, 0.45);
+  color: var(--on-green);
+  box-shadow: 0 6px 18px -8px rgba(20, 69, 59, 0.45);
 }
 
 /* Tenant "How it works": tall photo cards with a dark fade, like a feature showcase */
@@ -4942,7 +4979,7 @@ section[aria-labelledby="otools-h"] .eyebrow {
   overflow: hidden;
   isolation: isolate;
   color: #fff;
-  background: var(--ink);
+  background: var(--band);
 }
 .step-photo img {
   object-fit: cover;
@@ -4956,9 +4993,9 @@ section[aria-labelledby="otools-h"] .eyebrow {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    rgba(14, 15, 12, 0.88) 0%,
-    rgba(14, 15, 12, 0.72) 45%,
-    rgba(14, 15, 12, 0.18) 100%
+    rgba(28, 28, 28, 0.88) 0%,
+    rgba(28, 28, 28, 0.72) 45%,
+    rgba(28, 28, 28, 0.18) 100%
   );
 }
 .step-photo:hover img {
@@ -5108,11 +5145,11 @@ section[aria-labelledby="otools-h"] .eyebrow {
   transform: translateY(calc(var(--p) * -36px));
 }
 .villa-content .eyebrow {
-  color: var(--green);
+  color: var(--green-on-dark);
   padding: 7px 12px;
-  border: 1px solid rgba(159, 232, 112, 0.45);
+  border: 1px solid rgba(232, 236, 235, 0.45);
   border-radius: var(--r-pill);
-  background: rgba(14, 15, 12, 0.55);
+  background: rgba(28, 28, 28, 0.55);
 }
 .villa-content .hero-title {
   margin: 0 0 var(--space-6);
@@ -5122,7 +5159,7 @@ section[aria-labelledby="otools-h"] .eyebrow {
 }
 .villa-hl {
   /* stays lime green through sunrise and sunset */
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 .villa-content .lead {
   margin: 0 0 var(--space-8);
@@ -5144,7 +5181,7 @@ section[aria-labelledby="otools-h"] .eyebrow {
   padding: 9px 14px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--r-pill);
-  background: rgba(14, 15, 12, 0.5);
+  background: rgba(28, 28, 28, 0.5);
   color: #fff;
   font-size: var(--fs-body-s);
   font-weight: 600;
@@ -5152,7 +5189,7 @@ section[aria-labelledby="otools-h"] .eyebrow {
 .villa-trust svg.i {
   width: 18px;
   height: 18px;
-  color: var(--green);
+  color: var(--green-on-dark);
 }
 
 /* Desktop-only text redesign: editorial stack, glass trust bar */
@@ -5220,11 +5257,12 @@ section[aria-labelledby="otools-h"] .eyebrow {
     height: 2px;
     border-radius: 2px;
     background: var(--green);
-  }
+  color: var(--on-green);
+}
   .villa-content .hero-title {
     max-width: none;
     font-size: clamp(64px, 7.6vw, 124px);
-    font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-manrope), var(--font-hanken), system-ui, sans-serif;
     font-weight: 600;
     line-height: 0.98;
     letter-spacing: -0.035em;
@@ -5385,7 +5423,7 @@ section[aria-labelledby="otools-h"] .eyebrow {
     background: linear-gradient(180deg, rgba(12, 14, 10, 0.3) 0%, rgba(12, 14, 10, 0) 38%);
   }
   .villa-content .eyebrow {
-    background: rgba(14, 15, 12, 0.6);
+    background: rgba(28, 28, 28, 0.6);
   }
 }
 
@@ -5516,9 +5554,10 @@ main {
     height: 2px;
     border-radius: 2px;
     background: var(--green);
-  }
+  color: var(--on-green);
+}
   .villa-content .hero-title {
-    font-family: var(--font-inter-tight), var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-manrope), var(--font-hanken), system-ui, sans-serif;
     font-size: clamp(36px, 11.5vw, 52px);
     font-weight: 600;
     line-height: 0.98;
@@ -5601,7 +5640,7 @@ main {
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   padding: clamp(24px, 3.5vw, 40px);
-  box-shadow: 0 24px 48px -32px rgba(22, 51, 0, 0.35);
+  box-shadow: 0 24px 48px -32px rgba(20, 69, 59, 0.35);
 }
 .lead-card .section-title,
 .lead-faq .section-title {
@@ -5712,6 +5751,7 @@ main {
 .chip.is-on {
   background: var(--green);
   border-color: var(--green-ink);
+  color: var(--on-green);
 }
 .chip:has(input:focus-visible) {
   box-shadow: var(--focus-ring);

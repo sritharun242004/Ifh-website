@@ -1,7 +1,7 @@
 :root {
   --pine: #14453b;
   --pine-2: #0e322a;
-  --lime: #8eea5c;
+  --lime: #e8eceb; /* brand guide: no lime */
   --ink: #0f1a17;
   --ink-2: #3a4a43;
   --muted: #6b7a76;
@@ -129,7 +129,7 @@ textarea.input { height: auto; min-height: 90px; padding: 10px 12px; resize: ver
 
 /* login */
 .loginWrap { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
-  background: radial-gradient(ellipse at 85% 0%, rgba(142, 234, 92, 0.22), transparent 55%),
+  background: radial-gradient(ellipse at 85% 0%, rgba(20, 69, 59, 0.10), transparent 55%),
               radial-gradient(ellipse at 0% 100%, rgba(20, 69, 59, 0.08), transparent 50%), var(--bg); }
 .loginCard { width: min(400px, 100%); padding: 32px 28px 28px; display: grid; gap: 18px; background: #fff;
   border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-lift); animation: cardIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }

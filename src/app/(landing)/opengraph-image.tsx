@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 /* Dynamic share card for the owner landing page (WhatsApp / X / Facebook).
-   Uses the REAL brand mark (public/assets/logo.png) and the site's exact palette
+   Uses the REAL brand mark (public/assets/logo-green.png) and the site's exact palette
    (pine + lime from landing.css), rendered in code so it always matches the
    live campaign copy. nodejs runtime so the logo file can be read at build. */
 export const runtime = "nodejs";
@@ -13,11 +13,11 @@ export const contentType = "image/png";
 
 // Site tokens (landing.css :root)
 const PINE = "#14453b";
-const LIME = "#8eea5c";
+const LIME = "#e8eceb"; // Green Tint (brand guide has no lime)
 const MUTED = "#4f6a5f";
 
 const LOGO = `data:image/png;base64,${readFileSync(
-  join(process.cwd(), "public/assets/logo.png"),
+  join(process.cwd(), "public/assets/logo-green.png"),
 ).toString("base64")}`;
 
 export default function OpengraphImage() {

@@ -16,7 +16,7 @@ export default function AdminPage() {
     <main className="admin">
       <header className="admin__bar">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/logo.png" alt="" width={38} height={25} style={{ alignSelf: "center" }} />
+        <img src="/assets/logo-green.png" alt="" width={38} height={25} style={{ alignSelf: "center" }} />
         <strong>iFindHouse</strong>
         <span>Admin</span>
       </header>

@@ -21,7 +21,9 @@
   --r-card: 24px;
   --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1); /* ≈ power3.out */
   --ring: 0 0 0 3px var(--white), 0 0 0 6px var(--pine);
-  --lime: #e8eceb; /* was lime; brand guide has no lime — Green Tint on IFH Green */
+  --forest: #163300; /* deep ground — the colour the mobile app opens on */
+  --emerald: #044233;
+  --lime: #d3e4c1; /* Leaf — the light voice on dark greens (name kept for existing rules) */
   --intro: 1700ms; /* hero entrance waits for the opening intro (INTRO_MS in intro.ts) */
 }
 
@@ -232,7 +234,7 @@ a {
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--pine);
+  background: var(--forest) linear-gradient(160deg, var(--forest) 0%, var(--emerald) 60%, var(--pine) 100%);
   /* 0-1.6s hold, 1.6-2.15s lift; ends hidden and click-through */
   animation: intro-out 550ms 1600ms cubic-bezier(0.76, 0, 0.24, 1) both;
 }

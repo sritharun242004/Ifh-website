@@ -6,7 +6,7 @@ import { Icon } from "./Icon";
 import { SectionHead } from "./Sections";
 
 /* One shared lime gradient for every card. */
-const LOOKS = [{ bg: "linear-gradient(140deg, #14453b 0%, #0e322a 100%)", dark: true }];
+const LOOKS = [{ bg: "linear-gradient(140deg, #163300 0%, #044233 55%, #14453b 100%)", dark: true }];
 
 /**
  * "Everything in one platform": nine cards that end up in a 3x3 grid. As you scroll

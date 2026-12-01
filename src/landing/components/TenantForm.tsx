@@ -3,11 +3,23 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
-import { newEventId, track } from "@/landing/lib/pixel";
-import { BHK_OPTIONS, cleanPhone, hasErrors, todayIST, validateTenant, type Errors, type TenantReq } from "@/landing/lib/validate";
+import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
+import {
+  BHK_OPTIONS,
+  cleanPhone,
+  hasErrors,
+  todayIST,
+  validateStep1,
+  validateTenant,
+  type Errors,
+  type TenantReq,
+} from "@/landing/lib/validate";
 import { ArrowRight } from "./Icons";
+import { ModeToggle } from "./ModeToggle";
 
 const F = copy.tenant.form;
+/** Step label, Next and Back are shared with the owner form. */
+const S = copy.form;
 type Form = Omit<TenantReq, "budget"> & { budget: string };
 type Done = { name: string; consent: boolean; updated: boolean };
 
@@ -24,12 +36,25 @@ function readTracking() {
 /** "8000" -> "8,000" (Indian grouping) while typing; the value sent is digits only. */
 const groupINR = (digits: string) => (digits ? Number(digits).toLocaleString("en-IN") : "");
 const ORDER: (keyof TenantReq)[] = ["name", "phone", "town", "bhk", "budget", "moveIn"];
+const STEP1: (keyof TenantReq)[] = ["name", "phone", "town"];
 
-/** Tenant mode: one-step house requirement (name, phone, town, area, BHK, budget, move-in). */
+/**
+ * Tenant mode: house requirement in two steps, like the owner form — 1) name, phone, town;
+ * 2) area, BHK, budget, move-in. Step 1 is checked on the device; one save at the end.
+ */
 export function TenantForm() {
   const uid = useId();
   const ids = (k: string) => `${uid}-${k}`;
-  const [f, setF] = useState<Form>({ name: "", phone: "", town: "", area: "", bhk: "", budget: "", moveIn: "", waConsent: true });
+  const [f, setF] = useState<Form>({
+    name: "",
+    phone: "",
+    town: "",
+    area: "",
+    bhk: "",
+    budget: "",
+    moveIn: "",
+    waConsent: true,
+  });
   const [err, setErr] = useState<Errors<TenantReq>>({});
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
@@ -38,12 +63,20 @@ export function TenantForm() {
   const townSheet = useRef<HTMLDialogElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const [today, setToday] = useState("");
+  const [step, setStep] = useState<1 | 2>(1);
+  const stepHeading = useRef<HTMLParagraphElement>(null);
 
   // Computed on the client so the static page never bakes in a stale date.
   useEffect(() => setToday(todayIST()), []);
   useEffect(() => {
     if (done) successRef.current?.focus();
   }, [done]);
+  // Move focus to the new step for keyboard + screen-reader users (as in the owner form).
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moved.current) stepHeading.current?.focus();
+    moved.current = true;
+  }, [step]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((p) => ({ ...p, [k]: v }));
@@ -54,16 +87,30 @@ export function TenantForm() {
     setErr((e) => ({ ...e, [k]: errors[k] }));
   };
 
+  const focusFirst = (errors: Errors<TenantReq>) => {
+    const first = ORDER.find((k) => errors[k]);
+    if (!first) return;
+    if (STEP1.includes(first)) setStep(1);
+    requestAnimationFrame(() =>
+      document.getElementById(ids(first === "bhk" ? "bhk-0" : first))?.focus(),
+    );
+  };
+
+  const onNext = (e: React.FormEvent) => {
+    e.preventDefault();
+    const { errors } = validateStep1({ name: f.name, phone: f.phone, town: f.town });
+    setErr((p) => ({ ...p, name: errors.name, phone: errors.phone, town: errors.town }));
+    if (hasErrors(errors)) return focusFirst(errors);
+    trackCustom("TenantStep1Complete", { town: f.town });
+    setStep(2);
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
     const { data, errors } = validateTenant({ ...f, budget: f.budget });
     setErr(errors);
-    if (hasErrors(errors)) {
-      const first = ORDER.find((k) => errors[k]);
-      if (first) document.getElementById(ids(first === "bhk" ? "bhk-0" : first))?.focus();
-      return;
-    }
+    if (hasErrors(errors)) return focusFirst(errors);
     setBusy(true);
     setFormError("");
     const eventId = newEventId();
@@ -77,11 +124,14 @@ export function TenantForm() {
     } catch {
       res = null;
     }
-    const body = (await res?.json().catch(() => ({}))) as { updated?: boolean; errors?: Errors<TenantReq> } | undefined;
+    const body = (await res?.json().catch(() => ({}))) as
+      { updated?: boolean; errors?: Errors<TenantReq> } | undefined;
     setBusy(false);
     if (!res || !res.ok) {
-      if (body?.errors) setErr(body.errors);
-      else setFormError(F.errors.network);
+      if (body?.errors) {
+        setErr(body.errors);
+        focusFirst(body.errors);
+      } else setFormError(F.errors.network);
       return;
     }
     track("Lead", { content_name: "tenant_requirement", town: data.town, bhk: data.bhk }, eventId);
@@ -115,213 +165,263 @@ export function TenantForm() {
 
   return (
     <div className="form-card">
-      <form onSubmit={onSubmit} noValidate>
-        <div className="hp" aria-hidden="true">
-          <label>
-            Website
-            <input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
-          </label>
-        </div>
+      {step === 1 && <ModeToggle />}
+      <div className="progress" aria-hidden="true">
+        <span className="is-on" />
+        <span className={step === 2 ? "is-on" : ""} />
+      </div>
+      <p className="step-label" ref={stepHeading} tabIndex={-1}>
+        {S.stepOf(step)}
+      </p>
 
-        <div className="field">
-          <label htmlFor={ids("name")}>{F.name.label}</label>
-          <input
-            id={ids("name")}
-            type="text"
-            autoComplete="name"
-            placeholder={F.name.placeholder}
-            value={f.name}
-            onChange={(e) => set("name", e.target.value)}
-            onBlur={() => f.name && check("name")}
-            aria-invalid={!!err.name}
-            aria-describedby={err.name ? ids("name-err") : undefined}
-          />
-          {errOf("name")}
-        </div>
+      {step === 1 ? (
+        <form onSubmit={onNext} noValidate>
+          <div className="hp" aria-hidden="true">
+            <label>
+              Website
+              <input
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </label>
+          </div>
 
-        <div className="field">
-          <label htmlFor={ids("phone")}>{F.phone.label}</label>
-          <div className={`phone-input${err.phone ? " is-invalid" : ""}`}>
-            <span className="prefix" aria-hidden="true">
-              +91
-            </span>
+          <div className="field">
+            <label htmlFor={ids("name")}>{F.name.label}</label>
             <input
-              id={ids("phone")}
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              placeholder={F.phone.placeholder}
-              maxLength={10}
-              value={f.phone}
-              onChange={(e) => set("phone", cleanPhone(e.target.value).slice(0, 10))}
-              onBlur={() => f.phone && check("phone")}
-              aria-invalid={!!err.phone}
-              aria-describedby={err.phone ? ids("phone-err") : undefined}
+              id={ids("name")}
+              type="text"
+              autoComplete="name"
+              placeholder={F.name.placeholder}
+              value={f.name}
+              onChange={(e) => set("name", e.target.value)}
+              onBlur={() => f.name && check("name")}
+              aria-invalid={!!err.name}
+              aria-describedby={err.name ? ids("name-err") : undefined}
+            />
+            {errOf("name")}
+          </div>
+
+          <div className="field">
+            <label htmlFor={ids("phone")}>{F.phone.label}</label>
+            <div className={`phone-input${err.phone ? " is-invalid" : ""}`}>
+              <span className="prefix" aria-hidden="true">
+                +91
+              </span>
+              <input
+                id={ids("phone")}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
+                placeholder={F.phone.placeholder}
+                maxLength={10}
+                value={f.phone}
+                onChange={(e) => set("phone", cleanPhone(e.target.value).slice(0, 10))}
+                onBlur={() => f.phone && check("phone")}
+                aria-invalid={!!err.phone}
+                aria-describedby={err.phone ? ids("phone-err") : undefined}
+              />
+            </div>
+            {errOf("phone")}
+          </div>
+
+          <div className="field">
+            <span className="label" id={ids("town-label")}>
+              {F.town.label}
+            </span>
+            <button
+              type="button"
+              id={ids("town")}
+              className={`select-btn${f.town ? "" : " is-empty"}${err.town ? " is-invalid" : ""}`}
+              aria-labelledby={`${ids("town-label")} ${ids("town")}`}
+              aria-haspopup="dialog"
+              aria-describedby={err.town ? ids("town-err") : undefined}
+              onClick={() => townSheet.current?.showModal()}
+            >
+              <span>{f.town || F.town.placeholder}</span>
+              <Chevron />
+            </button>
+            {errOf("town")}
+          </div>
+
+          <dialog
+            ref={townSheet}
+            className="sheet"
+            aria-labelledby={ids("sheet-title")}
+            onClick={(e) => e.target === e.currentTarget && townSheet.current?.close()}
+          >
+            <div className="sheet-inner">
+              <span className="sheet-grip" aria-hidden="true" />
+              <p className="sheet-title" id={ids("sheet-title")}>
+                {F.town.sheetTitle}
+              </p>
+              <div className="sheet-options" role="radiogroup" aria-labelledby={ids("sheet-title")}>
+                {config.towns.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="radio"
+                    aria-checked={f.town === t}
+                    className="sheet-option"
+                    onClick={() => {
+                      set("town", t);
+                      townSheet.current?.close();
+                      document.getElementById(ids("town"))?.focus();
+                    }}
+                  >
+                    {t}
+                    {f.town === t && <Check />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </dialog>
+
+          <button className="btn-primary" type="submit">
+            {S.next}
+            <ArrowRight />
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={onSubmit} noValidate>
+          <div className="field">
+            <label htmlFor={ids("area")}>
+              {F.area.label} <span className="optional">{F.area.optional}</span>
+            </label>
+            <input
+              id={ids("area")}
+              type="text"
+              autoComplete="address-level3"
+              placeholder={F.area.placeholder}
+              value={f.area}
+              maxLength={120}
+              onChange={(e) => set("area", e.target.value)}
             />
           </div>
-          {errOf("phone")}
-        </div>
 
-        <div className="field">
-          <span className="label" id={ids("town-label")}>
-            {F.town.label}
-          </span>
-          <button
-            type="button"
-            id={ids("town")}
-            className={`select-btn${f.town ? "" : " is-empty"}${err.town ? " is-invalid" : ""}`}
-            aria-labelledby={`${ids("town-label")} ${ids("town")}`}
-            aria-haspopup="dialog"
-            aria-describedby={err.town ? ids("town-err") : undefined}
-            onClick={() => townSheet.current?.showModal()}
-          >
-            <span>{f.town || F.town.placeholder}</span>
-            <Chevron />
-          </button>
-          {errOf("town")}
-        </div>
-
-        <dialog
-          ref={townSheet}
-          className="sheet"
-          aria-labelledby={ids("sheet-title")}
-          onClick={(e) => e.target === e.currentTarget && townSheet.current?.close()}
-        >
-          <div className="sheet-inner">
-            <span className="sheet-grip" aria-hidden="true" />
-            <p className="sheet-title" id={ids("sheet-title")}>
-              {F.town.sheetTitle}
-            </p>
-            <div className="sheet-options" role="radiogroup" aria-labelledby={ids("sheet-title")}>
-              {config.towns.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  role="radio"
-                  aria-checked={f.town === t}
-                  className="sheet-option"
-                  onClick={() => {
-                    set("town", t);
-                    townSheet.current?.close();
-                    document.getElementById(ids("town"))?.focus();
-                  }}
-                >
-                  {t}
-                  {f.town === t && <Check />}
-                </button>
+          <fieldset className="field" aria-describedby={err.bhk ? ids("bhk-err") : undefined}>
+            <legend>{F.bhk.label}</legend>
+            <div className="chips">
+              {BHK_OPTIONS.map((o, i) => (
+                <label key={o} className="chip">
+                  <input
+                    id={ids(`bhk-${i}`)}
+                    type="radio"
+                    name={ids("bhk")}
+                    value={o}
+                    checked={f.bhk === o}
+                    onChange={() => set("bhk", o)}
+                  />
+                  <span>{o}</span>
+                </label>
               ))}
             </div>
+            {errOf("bhk")}
+          </fieldset>
+
+          <div className="field">
+            <label htmlFor={ids("budget")}>{F.budget.label}</label>
+            <div className={`phone-input${err.budget ? " is-invalid" : ""}`}>
+              <span className="prefix" aria-hidden="true">
+                ₹
+              </span>
+              <input
+                id={ids("budget")}
+                type="text"
+                inputMode="numeric"
+                placeholder={F.budget.placeholder}
+                value={groupINR(f.budget)}
+                onChange={(e) => set("budget", e.target.value.replace(/\D/g, "").slice(0, 6))}
+                onBlur={() => f.budget && check("budget")}
+                aria-invalid={!!err.budget}
+                aria-describedby={err.budget ? ids("budget-err") : ids("budget-suffix")}
+              />
+              <span className="suffix" id={ids("budget-suffix")}>
+                {F.budget.suffix}
+              </span>
+            </div>
+            {errOf("budget")}
           </div>
-        </dialog>
 
-        <div className="field">
-          <label htmlFor={ids("area")}>
-            {F.area.label} <span className="optional">{F.area.optional}</span>
-          </label>
-          <input
-            id={ids("area")}
-            type="text"
-            autoComplete="address-level3"
-            placeholder={F.area.placeholder}
-            value={f.area}
-            maxLength={120}
-            onChange={(e) => set("area", e.target.value)}
-          />
-        </div>
-
-        <fieldset className="field" aria-describedby={err.bhk ? ids("bhk-err") : undefined}>
-          <legend>{F.bhk.label}</legend>
-          <div className="chips">
-            {BHK_OPTIONS.map((o, i) => (
-              <label key={o} className="chip">
-                <input
-                  id={ids(`bhk-${i}`)}
-                  type="radio"
-                  name={ids("bhk")}
-                  value={o}
-                  checked={f.bhk === o}
-                  onChange={() => set("bhk", o)}
-                />
-                <span>{o}</span>
-              </label>
-            ))}
-          </div>
-          {errOf("bhk")}
-        </fieldset>
-
-        <div className="field">
-          <label htmlFor={ids("budget")}>{F.budget.label}</label>
-          <div className={`phone-input${err.budget ? " is-invalid" : ""}`}>
-            <span className="prefix" aria-hidden="true">
-              ₹
-            </span>
+          <div className="field">
+            <label htmlFor={ids("moveIn")}>{F.moveIn.label}</label>
             <input
-              id={ids("budget")}
-              type="text"
-              inputMode="numeric"
-              placeholder={F.budget.placeholder}
-              value={groupINR(f.budget)}
-              onChange={(e) => set("budget", e.target.value.replace(/\D/g, "").slice(0, 6))}
-              onBlur={() => f.budget && check("budget")}
-              aria-invalid={!!err.budget}
-              aria-describedby={err.budget ? ids("budget-err") : ids("budget-suffix")}
+              id={ids("moveIn")}
+              type="date"
+              className={`date-input${f.moveIn ? "" : " is-empty"}`}
+              min={today || undefined}
+              value={f.moveIn}
+              onChange={(e) => set("moveIn", e.target.value)}
+              onBlur={() => f.moveIn && check("moveIn")}
+              aria-invalid={!!err.moveIn}
+              aria-describedby={err.moveIn ? ids("moveIn-err") : undefined}
             />
-            <span className="suffix" id={ids("budget-suffix")}>
-              {F.budget.suffix}
-            </span>
+            {errOf("moveIn")}
           </div>
-          {errOf("budget")}
-        </div>
 
-        <div className="field">
-          <label htmlFor={ids("moveIn")}>{F.moveIn.label}</label>
-          <input
-            id={ids("moveIn")}
-            type="date"
-            className={`date-input${f.moveIn ? "" : " is-empty"}`}
-            min={today || undefined}
-            value={f.moveIn}
-            onChange={(e) => set("moveIn", e.target.value)}
-            onBlur={() => f.moveIn && check("moveIn")}
-            aria-invalid={!!err.moveIn}
-            aria-describedby={err.moveIn ? ids("moveIn-err") : undefined}
-          />
-          {errOf("moveIn")}
-        </div>
+          <label className="consent">
+            <input
+              type="checkbox"
+              checked={f.waConsent}
+              onChange={(e) => set("waConsent", e.target.checked)}
+            />
+            <span className="box" aria-hidden="true">
+              <Check />
+            </span>
+            <span>{F.consent}</span>
+          </label>
 
-        <label className="consent">
-          <input type="checkbox" checked={f.waConsent} onChange={(e) => set("waConsent", e.target.checked)} />
-          <span className="box" aria-hidden="true">
-            <Check />
-          </span>
-          <span>{F.consent}</span>
-        </label>
+          {formError && (
+            <p className="err form-err" role="alert">
+              {formError}
+            </p>
+          )}
 
-        {formError && (
-          <p className="err form-err" role="alert">
-            {formError}
-          </p>
-        )}
-
-        <button className="btn-primary" type="submit" disabled={busy} aria-busy={busy}>
-          {busy ? F.saving : F.submit}
-          {!busy && <ArrowRight />}
-        </button>
-      </form>
+          <button className="btn-primary" type="submit" disabled={busy} aria-busy={busy}>
+            {busy ? F.saving : F.submit}
+            {!busy && <ArrowRight />}
+          </button>
+          <button type="button" className="btn-text" onClick={() => setStep(1)} disabled={busy}>
+            {S.back}
+          </button>
+        </form>
+      )}
     </div>
   );
 }
 
 function Chevron() {
   return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="m6 9 6 6 6-6" />
     </svg>
   );
 }
 function Check() {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={3}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M5 12.5 10 17l9-10" />
     </svg>
   );

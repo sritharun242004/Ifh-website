@@ -15,6 +15,7 @@ import {
   type Step2,
 } from "@/landing/lib/validate";
 import { ArrowRight } from "./Icons";
+import { ModeToggle } from "./ModeToggle";
 import { useSeats } from "./SeatsProvider";
 
 const F = copy.form;
@@ -211,6 +212,7 @@ export function OwnerForm() {
 
   return (
     <div className="form-card">
+      {step === 1 && <ModeToggle />}
       <div className="progress" aria-hidden="true">
         <span className="is-on" />
         <span className={step === 2 ? "is-on" : ""} />

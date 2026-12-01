@@ -1,9 +1,8 @@
 import { copy } from "@/landing/copy";
 import { LogoMark } from "./Logo";
-import { ModeToggle } from "./ModeToggle";
 import { SeatChip } from "./SeatChip";
 
-/** Slim always-visible bar: logo left; owner/tenant mode switch (+ live seat chip, owner mode) right. */
+/** Slim always-visible bar: logo left, live seat chip right (owner mode — the offer is for owners). */
 export function TopBar() {
   return (
     <header className="topbar">
@@ -16,12 +15,9 @@ export function TopBar() {
           </span>
         </span>
       </a>
-      <div className="topbar-right">
-        <ModeToggle />
-        <span className="only-owner topbar-seats">
-          <SeatChip />
-        </span>
-      </div>
+      <span className="only-owner">
+        <SeatChip />
+      </span>
     </header>
   );
 }

@@ -533,7 +533,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--success);
+  color: #166d3c; /* deep Available green: 6.4:1 as small text */
   font-weight: 600;
 }
 .hero-verified svg {
@@ -1457,7 +1457,7 @@ a {
     box-shadow 150ms ease;
 }
 .field input::placeholder {
-  color: #93a09c;
+  color: #6b7a76; /* placeholder must stay readable (4.5:1) */
 }
 .field input:focus,
 .select-btn:focus-visible {
@@ -1512,7 +1512,7 @@ a {
   cursor: pointer;
 }
 .select-btn.is-empty span {
-  color: #93a09c;
+  color: #6b7a76; /* placeholder must stay readable (4.5:1) */
 }
 .select-btn svg {
   color: var(--pine);

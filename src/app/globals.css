@@ -370,7 +370,9 @@ a:hover > .arrow-nudge {
   max-width: 1400px;
   margin-top: 14px;
   padding: 0 10px 0 24px;
-  background: rgba(255, 255, 255, 0.14);
+  /* Always a near-opaque light bar with ink text, so the nav reads over any hero
+     (light photo, dark photo or a plain white page like Terms). */
+  background: rgba(255, 255, 255, 0.82);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid var(--green);
@@ -452,7 +454,7 @@ a:hover > .arrow-nudge {
 }
 .brand-cap {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--body);
 }
 .nav-links {
   display: flex;
@@ -466,7 +468,7 @@ a:hover > .arrow-nudge {
   padding: 0 6px;
   font-weight: 500;
   font-size: 15px;
-  color: #fff;
+  color: var(--ink);
   text-decoration: none;
   transition: color var(--dur) var(--ease);
 }
@@ -484,10 +486,10 @@ a:hover > .arrow-nudge {
   color: var(--on-green);
 }
 .nav-links a:hover {
-  color: #fff;
+  color: var(--green);
 }
 .nav-links a[aria-current="page"] {
-  color: #fff;
+  color: var(--ink);
   font-weight: 600;
 }
 .nav-links a[aria-current="page"]::after,

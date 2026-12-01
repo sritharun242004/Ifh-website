@@ -336,7 +336,7 @@ a:hover > .arrow-nudge {
 }
 .badge-review {
   background: var(--warning-soft);
-  color: var(--warning-deep);
+  color: #8f4f00; /* deeper amber: small text needs 4.5:1 on the cream badge */
 }
 .badge-best {
   background: var(--green);

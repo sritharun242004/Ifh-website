@@ -61,3 +61,44 @@ export function validateStep2(input: Partial<Record<keyof Step2, unknown>>) {
 }
 
 export const hasErrors = (e: object) => Object.keys(e).length > 0;
+
+/* ---------- tenant requirement (tenant mode) ---------- */
+export const BHK_OPTIONS = ["1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK"] as const;
+export type Bhk = (typeof BHK_OPTIONS)[number];
+export type TenantReq = {
+  name: string;
+  phone: string;
+  town: string;
+  area: string;
+  bhk: Bhk | "";
+  budget: number | null; // ₹ per month
+  moveIn: string; // YYYY-MM-DD
+  waConsent: boolean;
+};
+
+const TE = copy.tenant.form.errors;
+
+/** Today in India (YYYY-MM-DD), so "no past dates" means the tenant's today, not the server's. */
+export function todayIST(now = new Date()) {
+  return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+}
+
+export function validateTenant(input: Partial<Record<keyof TenantReq, unknown>>) {
+  const base = validateStep1({ name: input.name, phone: input.phone, town: input.town });
+  const area = String(input.area ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
+  const bhk = String(input.bhk ?? "") as TenantReq["bhk"];
+  const budgetRaw = typeof input.budget === "number" ? input.budget : Number(String(input.budget ?? "").replace(/[^\d]/g, ""));
+  const budget = Number.isFinite(budgetRaw) && budgetRaw > 0 ? Math.round(budgetRaw) : null;
+  const moveIn = String(input.moveIn ?? "").slice(0, 10);
+  const errors: Errors<TenantReq> = { ...base.errors };
+  if (errors.town) errors.town = TE.town;
+  if (!(BHK_OPTIONS as readonly string[]).includes(bhk)) errors.bhk = TE.bhk;
+  if (budget === null || budget < 1000 || budget > 500000) errors.budget = TE.budget;
+  const today = todayIST();
+  const max = todayIST(new Date(Date.now() + 366 * 86_400_000));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(moveIn) || moveIn < today || moveIn > max) errors.moveIn = TE.moveIn;
+  return {
+    data: { ...base.data, area, bhk, budget, moveIn, waConsent: input.waConsent === true } as TenantReq,
+    errors,
+  };
+}

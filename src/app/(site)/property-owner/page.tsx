@@ -10,7 +10,7 @@ import { FAQ, type IconCard } from "@/content/site";
 export const metadata: Metadata = {
   title: "For Owners",
   description:
-    "Reach verified tenants directly on IFH Connects. Listing is free, leads are real, and there is no brokerage on your rent — not now, not ever.",
+    "Reach verified tenants directly on iFindHouse. Listing is free, leads are real, and there is no brokerage on your rent — not now, not ever.",
 };
 
 const BENEFITS: IconCard[] = [
@@ -89,7 +89,7 @@ const TOOLS: IconCard[] = [
     text: "Track what you're owed and when it arrives.",
     wide: true,
   },
-  { icon: "life", title: "Owner support", text: "Get help from the IFH team when you need it." },
+  { icon: "life", title: "Owner support", text: "Get help from the iFindHouse team when you need it." },
 ];
 
 export default function PropertyOwnerPage() {
@@ -112,7 +112,7 @@ export default function PropertyOwnerPage() {
               List your home. <span className="mark">Skip the broker.</span>
             </h1>
             <p className="lead">
-              Reach verified tenants directly on IFH Connects. Listing is free, leads are real, and
+              Reach verified tenants directly on iFindHouse. Listing is free, leads are real, and
               there is no brokerage on your rent — not now, not ever.
             </p>
             <div className="btn-row">
@@ -126,7 +126,7 @@ export default function PropertyOwnerPage() {
               <span>Owner dashboard</span>
               <span className="badge badge-verified">
                 <Icon name="check" />
-                IFH verified
+                iFindHouse verified
               </span>
             </div>
             <div className="dash-listing">
@@ -162,7 +162,7 @@ export default function PropertyOwnerPage() {
 
       <section className="section bg-sage why-section" aria-labelledby="ben-h">
         <div className="container">
-          <SectionHead id="ben-h" eyebrow="Why list with IFH" title="Three good reasons" />
+          <SectionHead id="ben-h" eyebrow="Why list with iFindHouse" title="Three good reasons" />
           <WhyRail items={BENEFITS} />
         </div>
       </section>

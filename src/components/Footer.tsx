@@ -11,7 +11,7 @@ export function Footer() {
           <p className="footer-serif">Find your place. Skip the broker.</p>
           <div className="footer-meta">
             <span>I Find House</span>
-            <span>© 2026 IFH Connects · All prices in INR</span>
+            <span>© 2026 iFindHouse · All prices in INR</span>
             <span className="footer-tag">Zero brokerage, always</span>
           </div>
         </div>
@@ -30,10 +30,10 @@ export function Footer() {
           ))}
         </div>
       </div>
-      <Link className="footer-mark" href="/" aria-label="IFH Connects — home">
+      <Link className="footer-mark" href="/" aria-label="iFindHouse — home">
         <Image src="/assets/logo-white.png" alt="" width={1174} height={774} style={{ height: "auto" }} />
         <span className="footer-mark-text">
-          <strong>IFH Connects</strong>
+          <strong>iFindHouse</strong>
           <small>Rent, stay or find an office</small>
         </span>
       </Link>

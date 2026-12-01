@@ -32,7 +32,7 @@ export function FormSection() {
   }, []);
 
   return (
-    <section id="lock" ref={ref} className="lock" aria-labelledby="lock-h">
+    <section id="lock" ref={ref} className="lock only-owner" aria-labelledby="lock-h">
       <RevealLines
         key={gone ? "wait" : "lock"}
         id="lock-h"

@@ -16,7 +16,7 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: "iFindHouse",
-      alternateName: "IFH - I Find House",
+      alternateName: ["IFH", "I Find House"],
       url: SITE_URL,
       logo: `${SITE_URL}/icon.png`,
       image: `${SITE_URL}/icon.png`,
@@ -81,13 +81,14 @@ export const metadata: Metadata = {
   // www is the host that actually serves the app (the apex does not), so the
   // generated OG image + canonical resolve to a URL crawlers can fetch.
   metadataBase: new URL("https://www.ifindhouse.in"),
-  applicationName: "IFH",
+  applicationName: "iFindHouse",
   alternates: { canonical: "/" },
   keywords: [
     "rent house no broker",
     "zero commission rentals",
     "post house free",
     "Tamil Nadu rentals",
+    "iFindHouse",
     "IFH",
     "I Find House",
   ],
@@ -96,7 +97,7 @@ export const metadata: Metadata = {
   // so it always matches the live campaign copy.
   openGraph: {
     type: "website",
-    siteName: "IFH",
+    siteName: "iFindHouse",
     title: copy.meta.title,
     description: copy.meta.description,
     url: "https://www.ifindhouse.in/",

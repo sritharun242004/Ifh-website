@@ -11,7 +11,7 @@ import { FAQ, type IconCard } from "@/content/site";
 export const metadata: Metadata = {
   title: "For Tenants",
   description:
-    "Browse every IFH-verified home and office for free — no account needed. Pay only when you want to talk to an owner.",
+    "Browse every iFindHouse-verified home and office for free — no account needed. Pay only when you want to talk to an owner.",
 };
 
 const FIND: {
@@ -140,7 +140,7 @@ const TOOLS: IconCard[] = [
   },
   {
     icon: "sparkles",
-    title: "Ask IFH AI assistant",
+    title: "Ask iFindHouse AI assistant",
     text: "Describe what you need in your own words.",
     variant: "dark",
   },
@@ -208,7 +208,7 @@ export default function TenantPage() {
             Find your next space. Skip <span className="mark">the broker.</span>
           </h1>
           <p className="lead">
-            Browse every IFH-verified home and office for free — no account needed. Pay only when
+            Browse every iFindHouse-verified home and office for free — no account needed. Pay only when
             you want to talk to an owner.
           </p>
           <div className="btn-row">
@@ -291,7 +291,7 @@ export default function TenantPage() {
                   <div className="l-badges">
                     <span className="badge badge-verified">
                       <Icon name="check" />
-                      IFH verified
+                      iFindHouse verified
                     </span>
                     {listing.rented ? (
                       <span className="badge badge-rented">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { copy } from "@/landing/copy";
 import { ArrowRight } from "./Icons";
 import { Odometer } from "./Odometer";
+import { useMode } from "./ModeProvider";
 import { useSeats } from "./SeatsProvider";
 
 /**
@@ -12,13 +13,16 @@ import { useSeats } from "./SeatsProvider";
  */
 export function StickyCta() {
   const { left, total, status } = useSeats();
+  const { mode } = useMode();
+  const tenant = mode === "tenant";
   const [pastHero, setPastHero] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const heroCta = document.getElementById("hero-cta");
-    const form = document.getElementById("lock");
+    // Each mode has its own hero button and form section; watch the visible pair.
+    const heroCta = document.getElementById(tenant ? "hero-cta-tenant" : "hero-cta");
+    const form = document.getElementById(tenant ? "need" : "lock");
     const observers: IntersectionObserver[] = [];
 
     if (heroCta) {
@@ -38,7 +42,7 @@ export function StickyCta() {
       observers.push(io);
     }
     return () => observers.forEach((o) => o.disconnect());
-  }, []);
+  }, [tenant]);
 
   const shown = pastHero && !formVisible;
 
@@ -52,7 +56,9 @@ export function StickyCta() {
     <div ref={bar} className={`sticky-cta${shown ? " is-shown" : ""}`} aria-hidden={!shown}>
       <div className="sticky-inner">
         <p className="sticky-seats">
-          {gone ? (
+          {tenant ? (
+            <span>{copy.tenant.sticky.label}</span>
+          ) : gone ? (
             copy.sticky.seatsGone
           ) : status === "error" && left === null ? (
             `First ${total} free`
@@ -64,8 +70,8 @@ export function StickyCta() {
             </>
           )}
         </p>
-        <a className="btn-primary btn-compact" href="#lock">
-          {gone ? copy.sticky.ctaGone : copy.sticky.cta}
+        <a className="btn-primary btn-compact" href={tenant ? "#need" : "#lock"}>
+          {tenant ? copy.tenant.sticky.cta : gone ? copy.sticky.ctaGone : copy.sticky.cta}
           <ArrowRight />
         </a>
       </div>

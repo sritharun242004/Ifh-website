@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
-    "The terms governing your use of the IFH Connects (iFindHouse) property platform.",
+    "The terms governing your use of the iFindHouse property platform.",
 };
 
 const UPDATED = "12 November 2026";
@@ -17,8 +17,8 @@ export default function TermsPage() {
         <p className="legal-updated">Last updated: {UPDATED}</p>
 
         <p>
-          These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your use of the IFH Connects
-          (&ldquo;iFindHouse&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) website, mobile apps and
+          These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your use of the iFindHouse
+          (&ldquo;we&rdquo;, &ldquo;us&rdquo;) website, mobile apps and
           services (the &ldquo;Platform&rdquo;). By accessing or using the Platform you agree to these
           Terms. If you do not agree, please do not use the Platform.
         </p>

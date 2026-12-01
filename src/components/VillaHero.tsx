@@ -110,14 +110,14 @@ export function VillaHero() {
         <div className="villa-scrim" aria-hidden="true" />
 
         <div className="container villa-content">
-          <span className="eyebrow">Zero brokerage · IFH verified</span>
+          <span className="eyebrow">Zero brokerage · iFindHouse verified</span>
           <h1 className="hero-title" id="home-h">
             Verified <span className="villa-hl">homes</span>
             <br />
             and <span className="villa-hl">offices</span>
           </h1>
           <p className="lead">
-            Rent a home or find an office. Browse IFH-verified listings and connect directly with
+            Rent a home or find an office. Browse iFindHouse-verified listings and connect directly with
             owners.
           </p>
           <ul className="villa-trust">

@@ -88,7 +88,7 @@ export function LeadSection({ kind, faqEyebrow, faqTitle, faqItems }: Props) {
               <span className="eyebrow">Thank you</span>
               <h2 className="section-title">We&apos;ve got your details.</h2>
               <p>
-                An IFH advisor will call you on the number you shared, usually within one working
+                An iFindHouse advisor will call you on the number you shared, usually within one working
                 day.
               </p>
             </div>
@@ -133,7 +133,7 @@ export function LeadSection({ kind, faqEyebrow, faqTitle, faqItems }: Props) {
                 {status === "sending" ? "Sending…" : form.submit}
               </button>
               <p className="fine">
-                By submitting you agree to be contacted by IFH Connects about your enquiry.
+                By submitting you agree to be contacted by iFindHouse about your enquiry.
               </p>
             </form>
           )}

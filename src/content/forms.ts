@@ -27,7 +27,7 @@ export const FORMS: Record<
   tenant: {
     eyebrow: "Tell us what you need",
     title: "Find your place",
-    lead: "Share a few details and an IFH advisor will call you with verified options.",
+    lead: "Share a few details and an iFindHouse advisor will call you with verified options.",
     submit: "Get matching homes",
     fields: [
       { name: "name", label: "Full name", type: "text", required: true },

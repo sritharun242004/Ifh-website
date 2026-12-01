@@ -3,14 +3,14 @@
 
 export const copy = {
   meta: {
-    title: "IFH - நம்ம ஊரு App | First 500 owners post free",
-    description: "Post your house free. Zero commission. Only verified tenants see your number.",
+    title: "iFindHouse - நம்ம ஊரு App | First 500 owners post free",
+    description: "Post your house free, or find one without a broker. Zero commission. Verified owners and tenants only.",
   },
 
   brandLine: "நம்ம ஊரு App",
 
   topBar: {
-    logoLabel: "IFH - I Find House",
+    logoLabel: "iFindHouse",
     seatsSuffix: "left",
     seatsGone: "All taken",
   },
@@ -107,15 +107,82 @@ export const copy = {
       whatsapp: "WhatsApp-la confirmation varum.",
       noWhatsapp: "We will call you soon.",
       openWhatsapp: "Open WhatsApp",
-      waText: (name: string) => `Hi IFH, I just signed up. My name is ${name}.`,
+      waText: (name: string) => `Hi iFindHouse, I just signed up. My name is ${name}.`,
     },
   },
 
   footer: {
-    name: "IFH - I Find House",
+    name: "iFindHouse",
     privacy: "Privacy",
     terms: "Terms",
     help: "WhatsApp help",
+  },
+
+  /** Mode switch in the top bar (Swiggy/Zepto style): the whole page follows it. */
+  mode: {
+    label: "I am a",
+    owner: "Owner",
+    tenant: "Tenant",
+    ownerHint: "I have a house to rent",
+    tenantHint: "I'm looking for a house",
+  },
+
+  /** Tenant mode: every visible word for people looking for a house. */
+  tenant: {
+    hero: {
+      titleLines: ["Veedu", "thedureengala?"],
+      sub: "Broker illama nalla veedu. Owner kitta direct-ah pesunga.",
+      photoTag: "Homes near you",
+      notes: [
+        { icon: "heart", title: "New 2 BHK in your town", meta: "Just now" },
+        { avatar: "S", title: "Owner Selvam: Sunday visit okay", verified: true, meta: "2 min ago" },
+        { icon: "rupee", title: "3 homes match your budget", meta: "Today" },
+        { icon: "calendar", title: "House visit fixed: Saturday, 5 PM", verified: true, meta: "Owner" },
+        { icon: "rupee", title: "Moved in! ₹0 paid to broker", meta: "This week" },
+      ],
+      points: ["₹0 broker commission", "Only verified owners", "Talk to the owner directly"],
+      cta: "Requirement Post Pannunga",
+      time: "Takes 1 minute",
+    },
+    zeroPayoff: "Broker fee? Zero. Unga money, ungalukku.",
+    steps: {
+      titleLines: ["Simple-ah,", "3 steps."],
+      items: [
+        { title: "Requirement post pannunga", text: "Town, house type, budget, move-in date. Ivlo dhaan." },
+        { title: "Matching homes varum", text: "Unga town-la, unga budget-la verified homes-ah share pannuvom." },
+        { title: "Owner kitta direct-ah", text: "Pesunga, visit fix pannunga, deal pannunga. Broker illa." },
+      ],
+      trust: "₹0 broker. Always.",
+    },
+    form: {
+      titleLines: ["Unga requirement", "sollunga."],
+      name: { label: "Your name", placeholder: "Eg. Priya" },
+      phone: { label: "Phone number", placeholder: "10 digit number" },
+      town: { label: "Preferred town", placeholder: "Choose your town", sheetTitle: "Endha town?" },
+      area: { label: "Area / locality", optional: "Optional", placeholder: "Eg. Near bus stand" },
+      bhk: { label: "House type" },
+      budget: { label: "Monthly rent budget", placeholder: "Eg. 8000", suffix: "/ month" },
+      moveIn: { label: "Move-in date" },
+      consent: "Send matching homes on WhatsApp",
+      submit: "Post Requirement",
+      saving: "Saving...",
+      errors: {
+        town: "Choose your town",
+        bhk: "Choose a house type",
+        budget: "Enter a monthly budget between ₹1,000 and ₹5,00,000",
+        moveIn: "Choose a date from today, within a year",
+        network: "Could not save. Check internet and try again.",
+      },
+      success: {
+        title: "Done! Requirement posted.",
+        updated: "Done! Requirement updated.",
+        whatsapp: "Matching homes vandha WhatsApp-la solluvom.",
+        noWhatsapp: "Matching homes vandha call pannuvom.",
+        openWhatsapp: "Open WhatsApp",
+        waText: (name: string) => `Hi iFindHouse, I posted my house requirement. My name is ${name}.`,
+      },
+    },
+    sticky: { label: "Broker illama veedu", cta: "Post Requirement" },
   },
 
   sticky: {

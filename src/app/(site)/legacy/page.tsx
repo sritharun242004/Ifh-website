@@ -83,7 +83,7 @@ const FEATURES: IconCard[] = [
   {
     icon: "sparkles",
     title: "AI assistant",
-    text: "The in-app “Ask IFH” widget helps you search in your own words.",
+    text: "The in-app “Ask iFindHouse” widget helps you search in your own words.",
     variant: "dark",
     wide: true,
   },
@@ -120,12 +120,12 @@ export default function HomePage() {
 
       <CtaStrip />
 
-      {/* About IFH Connects — about + about IFH Connects merged */}
+      {/* About iFindHouse — about + about iFindHouse merged */}
       <section className="section bg-white about-section" id="about" aria-labelledby="about-h">
         <div className="container">
           <div className="about-intro reveal" id="why-ifh">
             <Link className="eyebrow" href="/legacy#why-ifh">
-              Why IFH
+              Why iFindHouse
             </Link>
             <h2 className="hero-title about-heading" id="about-h">
               Renting, without the <span className="mark">middleman.</span>
@@ -133,11 +133,11 @@ export default function HomePage() {
             <div className="about-split">
               <div className="about-side">
                 <p className="lead">
-                  The brokerage maths, what IFH stands on, and the questions people ask before they
+                  The brokerage maths, what iFindHouse stands on, and the questions people ask before they
                   sign.
                 </p>
                 <p className="about-lead">
-                  IFH Connects brings property seekers and owners together to make finding, listing
+                  iFindHouse brings property seekers and owners together to make finding, listing
                   and connecting around spaces easier.
                 </p>
               </div>
@@ -220,7 +220,7 @@ export default function HomePage() {
       <BrokerIndex>
         <p className="band-cta reveal">
           <Link className="btn" href="/legacy#why-ifh">
-            Why IFH <Icon name="arrow" />
+            Why iFindHouse <Icon name="arrow" />
           </Link>
         </p>
       </BrokerIndex>

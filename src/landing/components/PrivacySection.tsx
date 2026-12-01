@@ -52,7 +52,7 @@ export function PrivacySection({ photos }: { photos: (string | null)[] }) {
   };
 
   return (
-    <section ref={section} className="privacy" aria-labelledby="privacy-h">
+    <section ref={section} className="privacy only-owner" aria-labelledby="privacy-h">
       <div className="privacy-sticky">
         <RevealLines id="privacy-h" className="h2" lines={copy.privacy.titleLines} />
         <div className="privacy-row">

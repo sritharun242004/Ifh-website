@@ -13,7 +13,7 @@ function Loop() {
           {SEP}
           <span className="mq-soft">Zero brokerage</span>
           {SEP}
-          <span className="mq-soft">IFH verified</span>
+          <span className="mq-soft">iFindHouse verified</span>
           {SEP}
         </span>
       ))}

@@ -199,12 +199,12 @@ export function PhoneViewer() {
       className={`phone-stage${ready ? " ready" : ""}${dragging ? " dragging" : ""}`}
       tabIndex={0}
       role="img"
-      aria-label="3D iPhone showing the IFH app. Drag or use the arrow keys to rotate."
+      aria-label="3D iPhone showing the iFindHouse app. Drag or use the arrow keys to rotate."
     >
       <Image
         className="phone-fallback"
         src={POSTER_URL}
-        alt="IFH Connects app showing rentals in Bengaluru"
+        alt="iFindHouse app showing rentals in Bengaluru"
         width={541}
         height={1100}
         style={{ width: "auto" }}
@@ -220,13 +220,13 @@ export function PhoneViewer() {
         </svg>
         <div>
           <small>248 homes</small>
-          <strong>IFH verified</strong>
+          <strong>iFindHouse verified</strong>
         </div>
       </div>
       <div className="float-card fc-bottom">
         <Image src="/assets/logo-green.png" alt="" width={40} height={26} />
         <div>
-          <strong>IFH Connects</strong>
+          <strong>iFindHouse</strong>
           <small>Zero brokerage, always</small>
         </div>
       </div>

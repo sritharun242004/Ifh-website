@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { ADMIN_COOKIE, adminToken } from "@/landing/lib/admin-auth";
-import Board from "./Board";
+import AdminViews from "./AdminViews";
 import Login from "./Login";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default function AdminPage() {
           Admin isn&rsquo;t configured. Set <code>ADMIN_PASSWORD</code> in the environment and redeploy.
         </p>
       ) : (
-        <Board />
+        <AdminViews />
       )}
     </main>
   );

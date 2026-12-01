@@ -9,7 +9,7 @@ export const config = {
   towns: ["Tenkasi", "Tirunelveli", "Kanyakumari", "Nagercoil", "Thoothukudi", "Other"],
 
   /** WhatsApp number for the help link and "Open WhatsApp" button: country code + number, digits only.
-   *  TODO(Madhan): replace with the real IFH business number. */
+   *  TODO(Madhan): replace with the real iFindHouse business number. */
   whatsappNumber: "919952990508",
 
   /** Starting value of the ₹ count-down in Section 2. */

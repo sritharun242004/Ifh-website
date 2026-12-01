@@ -69,7 +69,7 @@ export function IconCards({
   );
 }
 
-/** Ink band comparing broker fees with IFH. */
+/** Ink band comparing broker fees with iFindHouse. */
 export function BrokerBand({ children }: { children: ReactNode }) {
   return (
     <section className="section bg-ink on-dark" aria-labelledby="broker-h">
@@ -85,7 +85,7 @@ export function BrokerBand({ children }: { children: ReactNode }) {
             <span className="big">One to two months&apos; rent</span>
           </div>
           <div className="ifh reveal">
-            <span className="who">Through IFH</span>
+            <span className="who">Through iFindHouse</span>
             <span className="big">₹0</span>
           </div>
         </div>

@@ -3,7 +3,7 @@ import type { IconName } from "@/components/Icon";
 /* Shared content used on more than one page. Page-specific copy lives in each page file. */
 
 export const NAV = [
-  { label: "Why IFH", href: "/legacy#why-ifh" },
+  { label: "Why iFindHouse", href: "/legacy#why-ifh" },
   { label: "Tenant", href: "/tenant" },
   { label: "Property Owner", href: "/property-owner" },
 ] as const;
@@ -42,7 +42,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     ],
   },
   {
-    title: "IFH Connects",
+    title: "iFindHouse",
     links: [
       { label: "About us", href: "/legacy#about" },
       { label: "Help centre", href: "/legacy#faq" },
@@ -71,7 +71,7 @@ export const FAQ = {
     a: "No brokerage, ever. You browse and shortlist for free, and pay a fixed connection fee only when you choose to unlock an owner's contact details. The owner pays nothing and never owes a commission on rent.",
   },
   verified: {
-    q: "What does “IFH verified” mean?",
+    q: "What does “iFindHouse verified” mean?",
     a: "That our team has checked the listing against ownership documents and confirmed the property exists as described. Verification covers the listing and the owner's identity — it is not a survey, and it does not inspect condition.",
   },
   reply: {
@@ -80,7 +80,7 @@ export const FAQ = {
   },
   deposit: {
     q: "What happens to my deposit?",
-    a: "Deposits are agreed and paid directly between you and the owner — IFH never holds them. The listing shows the deposit in rupees before you connect, so it is never a surprise at signing.",
+    a: "Deposits are agreed and paid directly between you and the owner — iFindHouse never holds them. The listing shows the deposit in rupees before you connect, so it is never a surprise at signing.",
   },
   listingCost: {
     q: "I am an owner. What does listing cost?",
@@ -88,7 +88,7 @@ export const FAQ = {
   },
 } satisfies Record<string, FaqItem>;
 
-/** All five questions, in the order used on Home and Why IFH. */
+/** All five questions, in the order used on Home and Why iFindHouse. */
 export const ALL_FAQS: FaqItem[] = [
   FAQ.broker,
   FAQ.verified,

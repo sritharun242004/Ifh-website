@@ -7,7 +7,7 @@ import { ImageResponse } from "next/og";
    (pine + lime from landing.css), rendered in code so it always matches the
    live campaign copy. nodejs runtime so the logo file can be read at build. */
 export const runtime = "nodejs";
-export const alt = "IFH — Post your house free. Zero commission. First 500 owners free.";
+export const alt = "iFindHouse — Post your house free. Zero commission. First 500 owners free.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,7 +40,7 @@ export default function OpengraphImage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={LOGO} width={176} height={116} alt="" />
           <div style={{ display: "flex", flexDirection: "column", marginLeft: 26 }}>
-            <div style={{ fontSize: 54, fontWeight: 800, color: PINE, lineHeight: 1 }}>IFH</div>
+            <div style={{ fontSize: 54, fontWeight: 800, color: PINE, lineHeight: 1 }}>iFindHouse</div>
             <div style={{ fontSize: 24, color: MUTED, marginTop: 8 }}>
               I Find House &middot; Namma Ooru App
             </div>

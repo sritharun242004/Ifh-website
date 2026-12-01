@@ -158,3 +158,25 @@ textarea.input { height: auto; min-height: 90px; padding: 10px 12px; resize: ver
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Owners | Tenants switch + tenants table */
+.viewSwitch { margin: 14px 0 0; }
+.viewSwitch button { height: 32px; padding: 0 16px; font-size: 13px; }
+.townCounts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.townCounts button { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 1px solid var(--line);
+  border-radius: 999px; background: #fff; color: var(--ink-2); font-weight: 600; font-size: 13px; }
+.townCounts button b { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--line-2); color: var(--pine); font-size: 12px; text-align: center; }
+.townCounts button.on { border-color: var(--pine); background: var(--pine); color: #fff; }
+.townCounts button.on b { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.tableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.tTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tTable th { position: sticky; top: 0; padding: 11px 14px; background: #f7f9f8; color: var(--muted); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tTable td { padding: 12px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; color: var(--ink); }
+.tTable tr:last-child td { border-bottom: 0; }
+.tTable tbody tr:hover td { background: #fafbfa; }
+.tContact { display: flex; gap: 10px; margin-top: 3px; font-size: 12px; }
+.tContact a { color: var(--pine); font-weight: 600; text-decoration: none; }
+.tContact a:hover { text-decoration: underline; }
+.tNum { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tStatus { height: 32px; width: auto; min-width: 118px; padding: 0 8px; font-size: 13px; }

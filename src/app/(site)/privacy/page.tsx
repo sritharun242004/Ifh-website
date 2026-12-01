@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How IFH Connects (iFindHouse) collects, uses, shares and protects your personal information.",
+    "How iFindHouse collects, uses, shares and protects your personal information.",
 };
 
 const UPDATED = "12 November 2026";
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
         <p className="legal-updated">Last updated: {UPDATED}</p>
 
         <p>
-          This Privacy Policy explains how IFH Connects (&ldquo;iFindHouse&rdquo;, &ldquo;we&rdquo;,
+          This Privacy Policy explains how iFindHouse (&ldquo;we&rdquo;,
           &ldquo;us&rdquo;) collects, uses, shares and protects your personal information when you
           use our website, mobile apps and related services (the &ldquo;Platform&rdquo;). iFindHouse
           is a property platform that connects people looking to rent homes and office spaces

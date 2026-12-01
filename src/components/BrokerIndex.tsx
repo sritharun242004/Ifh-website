@@ -5,7 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 const ROWS = [
   { big: "One to two", word: "months’ rent", note: "Through a broker", ifh: false },
-  { big: "Zero", word: "brokerage", note: "Through IFH", ifh: true },
+  { big: "Zero", word: "brokerage", note: "Through iFindHouse", ifh: true },
 ];
 
 /**

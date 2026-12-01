@@ -168,7 +168,7 @@ export function VisitCalendar() {
             </span>
             <div>
               <small>248 homes</small>
-              <strong>IFH verified</strong>
+              <strong>iFindHouse verified</strong>
             </div>
           </div>
           <div className="vc-badge vc-b2">

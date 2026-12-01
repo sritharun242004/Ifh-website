@@ -50,7 +50,7 @@ export function Header() {
     };
   }, [open]);
 
-  // Same-page hash links (e.g. "Why IFH" -> /#why-ifh): close the menu, then scroll there.
+  // Same-page hash links (e.g. "Why iFindHouse" -> /#why-ifh): close the menu, then scroll there.
   const goHash = (e: React.MouseEvent, href: string) => {
     const hash = href.split("#")[1];
     if (!hash || pathname !== "/legacy" || !href.startsWith("/legacy#")) return;
@@ -70,10 +70,10 @@ export function Header() {
     <>
       <header className={`site-header${scrolled ? " scrolled" : ""}`}>
         <div className="container header-inner">
-          <Link className="brand" href="/" aria-label="IFH Connects — home">
+          <Link className="brand" href="/" aria-label="iFindHouse — home">
             <Image src="/assets/logo-green.png" alt="" width={49} height={32} priority />
             <span className="brand-text">
-              <span className="brand-name">IFH Connects</span>
+              <span className="brand-name">iFindHouse</span>
               <span className="brand-cap">Rent, stay or find an office</span>
             </span>
           </Link>
@@ -120,7 +120,7 @@ export function Header() {
           <Link className="brand" href="/">
             <Image src="/assets/logo-green.png" alt="" width={49} height={32} />
             <span className="brand-text">
-              <span className="brand-name">IFH Connects</span>
+              <span className="brand-name">iFindHouse</span>
             </span>
           </Link>
           <button

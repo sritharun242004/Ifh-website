@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-/** IFH smiling-house mark: the real brand file (same as the main site header), never a redraw.
- *  Brand guide: IFH Green on light surfaces, white on IFH Green. */
+/** iFindHouse smiling-house mark: the real brand file (same as the main site header), never a redraw.
+ *  Brand guide: iFindHouse Green on light surfaces, white on iFindHouse Green. */
 export function LogoMark({
   className,
   priority,

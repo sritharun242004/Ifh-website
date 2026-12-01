@@ -18,8 +18,10 @@ function Check() {
  * question -> one-line answer -> homes with the messages an owner wants to get
  * -> 3 reasons -> one button -> small live seats line.
  */
-export function Hero() {
-  const h = copy.hero;
+export function Hero({ variant = "owner" }: { variant?: "owner" | "tenant" }) {
+  const tenant = variant === "tenant";
+  const h = tenant ? copy.tenant.hero : copy.hero;
+  const id = (k: string) => (tenant ? `${k}-tenant` : k);
   // Photo files are looked up on the server; the slides themselves run on the client.
   const slides: HeroSlide[] = config.heroSlides.map((s, i) => ({
     src: findSlotImage(s.slot),
@@ -29,8 +31,8 @@ export function Hero() {
   }));
 
   return (
-    <section className="hero" aria-labelledby="hero-h">
-      <h1 id="hero-h" className="h1">
+    <section className={`hero ${tenant ? "only-tenant" : "only-owner"}`} aria-labelledby={id("hero-h")}>
+      <h1 id={id("hero-h")} className="h1">
         {h.titleLines.map((line, i) => (
           <span key={line} className="mask-line">
             <span style={{ animationDelay: `calc(var(--intro) + ${i * 80}ms)` }}>{line}</span>
@@ -52,11 +54,12 @@ export function Hero() {
         ))}
       </ul>
 
-      <a id="hero-cta" className="btn-primary" href="#lock">
+      <a id={id("hero-cta")} className="btn-primary" href={tenant ? "#need" : "#lock"}>
         {h.cta}
         <ArrowRight />
       </a>
-      <HeroCounter />
+      {/* The free-spots offer is for owners; tenants just see how quick it is. */}
+      {tenant ? <p className="hero-seats">{copy.tenant.hero.time}</p> : <HeroCounter />}
     </section>
   );
 }

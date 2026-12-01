@@ -2,7 +2,7 @@ import { copy } from "@/landing/copy";
 import { LogoMark } from "./Logo";
 import { SeatChip } from "./SeatChip";
 
-/** Slim always-visible bar: logo left, live seat chip right (owner mode — the offer is for owners). */
+/** Slim always-visible bar: logo left, live seat chip right. No menu. */
 export function TopBar() {
   return (
     <header className="topbar">
@@ -15,9 +15,7 @@ export function TopBar() {
           </span>
         </span>
       </a>
-      <span className="only-owner">
-        <SeatChip />
-      </span>
+      <SeatChip />
     </header>
   );
 }

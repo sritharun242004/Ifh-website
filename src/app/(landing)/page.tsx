@@ -7,20 +7,14 @@ import { PrivacySection } from "@/landing/components/PrivacySection";
 import { SeatsProvider } from "@/landing/components/SeatsProvider";
 import { StickyCta } from "@/landing/components/StickyCta";
 import { TenantFormSection } from "@/landing/components/TenantFormSection";
-import { TenantSteps } from "@/landing/components/TenantSteps";
 import { TopBar } from "@/landing/components/TopBar";
 import { ZeroReveal } from "@/landing/components/ZeroReveal";
-import { config } from "@/landing/config";
-import { findSlotImage } from "@/landing/lib/slots";
 
 /**
- * One page, two modes (switch in the top bar): owners list a house for free, tenants post what
- * they need. Both versions of each mode-specific section are rendered here; CSS shows the active
- * one (see ModeProvider). The broker-fee reveal is shared — it is true for both sides.
+ * One page for everyone; only the form has a mode. The switch at the top of the form card swaps
+ * the owner form (#lock) for the tenant requirement form (#need) — see ModeProvider.
  */
 export default function LandingPage() {
-  // Resolved on the server (file lookup), passed down to the client-side phone mock.
-  const homePhotos = config.privacyPhotos.map((p) => findSlotImage(p.slot));
   return (
     <SeatsProvider>
       <ModeProvider>
@@ -28,10 +22,8 @@ export default function LandingPage() {
         <TopBar />
         <main id="main">
           <Hero />
-          <Hero variant="tenant" />
           <ZeroReveal />
-          <PrivacySection photos={homePhotos} />
-          <TenantSteps />
+          <PrivacySection />
           <FormSection />
           <TenantFormSection />
         </main>

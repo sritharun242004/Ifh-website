@@ -9,10 +9,10 @@ const ModeContext = createContext<Ctx>({ mode: "owner", setMode: () => {} });
 export const useMode = () => useContext(ModeContext);
 
 /**
- * Owner / tenant mode for the whole landing page. Both versions of each section are rendered on
- * the server (the page stays static); `data-mode` on this wrapper decides which one shows via CSS
- * (`.only-owner` / `.only-tenant`). `?mode=tenant` opens tenant mode (for tenant ads) — read before
- * paint, under the opening intro, so there is no flash.
+ * Owner / tenant mode of the form (the rest of the page is the same for everyone). Both forms are
+ * rendered on the server; `data-mode` on this wrapper decides which one shows via CSS
+ * (`.only-owner` / `.only-tenant`). `?mode=tenant` opens the tenant form (for tenant ads) — read
+ * before paint, under the opening intro, so there is no flash.
  */
 export function ModeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<Mode>("owner");

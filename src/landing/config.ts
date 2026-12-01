@@ -30,22 +30,4 @@ export const config = {
     { slot: "hero-kitchen", alt: "An Indian kitchen with a black granite counter and gas stove" },
     { slot: "hero-living", alt: "A modern living room in a Coimbatore home" },
   ],
-
-  /** "Unga veedu. Unga rules." phone mock: the owner's uploaded photos, all of ONE house
-   *  (e.g. a 2BHK, room by room). Drop `<slot>.webp` / .jpg into /public/landing/; a missing
-   *  file keeps the house-icon tile. `chosen` = the photos the owner picks to show (step 02),
-   *  which are also the two a tenant sees (steps 03-04). Square-ish crops work best. */
-  privacyPhotos: [
-    { slot: "home-1", room: "Living room" },
-    { slot: "home-2", room: "Building front" },
-    { slot: "home-3", room: "Kitchen" },
-    { slot: "home-4", room: "Bedroom 1" },
-    { slot: "home-5", room: "Bedroom 2" },
-    { slot: "home-6", room: "Bathroom" },
-    { slot: "home-7", room: "Balcony" },
-    { slot: "home-8", room: "Dining area" },
-    { slot: "home-9", room: "Living room, other side" },
-    { slot: "home-10", room: "Entrance" },
-  ],
-  privacyChosen: [0, 3],
 } as const;

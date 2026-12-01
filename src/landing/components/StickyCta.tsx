@@ -20,8 +20,8 @@ export function StickyCta() {
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Each mode has its own hero button and form section; watch the visible pair.
-    const heroCta = document.getElementById(tenant ? "hero-cta-tenant" : "hero-cta");
+    // One hero for everyone; the form section follows the form's mode.
+    const heroCta = document.getElementById("hero-cta");
     const form = document.getElementById(tenant ? "need" : "lock");
     const observers: IntersectionObserver[] = [];
 

@@ -51,14 +51,6 @@ export const copy = {
       "Verified tenants mattum paakalaam",
     ],
     trust: "KYC verified tenants only.",
-    mock: {
-      title: "Unga listing",
-      hiddenNumber: "+91 ••••• •••••",
-      shownNumber: "+91 98765 43210",
-      locationLabel: "Location hidden",
-      kyc: "KYC Verified",
-      shown: "Shown",
-    },
   },
 
   form: {
@@ -129,31 +121,6 @@ export const copy = {
 
   /** Tenant mode: every visible word for people looking for a house. */
   tenant: {
-    hero: {
-      titleLines: ["Veedu", "thedureengala?"],
-      sub: "Broker illama nalla veedu. Owner kitta direct-ah pesunga.",
-      photoTag: "Homes near you",
-      notes: [
-        { icon: "heart", title: "New 2 BHK in your town", meta: "Just now" },
-        { avatar: "S", title: "Owner Selvam: Sunday visit okay", verified: true, meta: "2 min ago" },
-        { icon: "rupee", title: "3 homes match your budget", meta: "Today" },
-        { icon: "calendar", title: "House visit fixed: Saturday, 5 PM", verified: true, meta: "Owner" },
-        { icon: "rupee", title: "Moved in! ₹0 paid to broker", meta: "This week" },
-      ],
-      points: ["₹0 broker commission", "Only verified owners", "Talk to the owner directly"],
-      cta: "Requirement Post Pannunga",
-      time: "Takes 1 minute",
-    },
-    zeroPayoff: "Broker fee? Zero. Unga money, ungalukku.",
-    steps: {
-      titleLines: ["Simple-ah,", "3 steps."],
-      items: [
-        { title: "Requirement post pannunga", text: "Town, house type, budget, move-in date. Ivlo dhaan." },
-        { title: "Matching homes varum", text: "Unga town-la, unga budget-la verified homes-ah share pannuvom." },
-        { title: "Owner kitta direct-ah", text: "Pesunga, visit fix pannunga, deal pannunga. Broker illa." },
-      ],
-      trust: "₹0 broker. Always.",
-    },
     form: {
       titleLines: ["Unga requirement", "sollunga."],
       name: { label: "Your name", placeholder: "Eg. Priya" },

@@ -114,10 +114,7 @@ export function ZeroReveal() {
 
         <p className="zero-payoff">
           <span className="zero-line">
-            <span>
-              <span className="only-owner">{copy.zero.payoff}</span>
-              <span className="only-tenant">{copy.tenant.zeroPayoff}</span>
-            </span>
+            <span>{copy.zero.payoff}</span>
           </span>
         </p>
       </div>

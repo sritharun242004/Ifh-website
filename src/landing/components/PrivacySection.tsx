@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CurvedDial } from "@/components/CurvedDial";
 import { copy } from "@/landing/copy";
-import { PhoneMock } from "./PhoneMock";
+import { AppScreens } from "./AppScreens";
 import { RevealLines } from "./RevealLines";
 
 const STEPS = copy.privacy.steps;
@@ -13,7 +13,7 @@ const STEPS = copy.privacy.steps;
  * The inner panel uses native position: sticky, so scrolling is never hijacked;
  * the section is simply taller than one screen and the step follows the scroll position.
  */
-export function PrivacySection({ photos }: { photos: (string | null)[] }) {
+export function PrivacySection() {
   const section = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
 
@@ -52,12 +52,12 @@ export function PrivacySection({ photos }: { photos: (string | null)[] }) {
   };
 
   return (
-    <section ref={section} className="privacy only-owner" aria-labelledby="privacy-h">
+    <section ref={section} className="privacy" aria-labelledby="privacy-h">
       <div className="privacy-sticky">
         <RevealLines id="privacy-h" className="h2" lines={copy.privacy.titleLines} />
         <div className="privacy-row">
           <CurvedDial className="dial" steps={STEPS} tick={step} radius={210} stepDeg={19} onSelect={(i) => goTo(i)} />
-          <PhoneMock step={step} photos={photos} />
+          <AppScreens step={step} />
         </div>
         {/* The active step's sentence, full width (the dial's own text is hidden on this page). */}
         <p className="privacy-step" key={step} aria-hidden="true">

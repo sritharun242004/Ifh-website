@@ -1,21 +1,13 @@
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { findSlotImage } from "@/landing/lib/slots";
-import { HeroDoors } from "./HeroDoors";
+import { HeroPicker } from "./HeroPicker";
 import { type HeroSlide, HeroSlides } from "./HeroSlides";
 
-function Check() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M5 12.5 10 17l9-10" />
-    </svg>
-  );
-}
-
 /**
- * Section 1, built to be understood in one phone screen (360x560 visible and up), top to bottom:
- * two questions (owner + tenant) -> one-line answer -> homes -> one door per question
- * (owner: post free, with live seats; tenant: post a requirement) -> a small trust line.
+ * Section 1: one immersive canvas. The home photos fill it (slow drift, tap for the next one);
+ * the copy sits at the bottom over a soft scrim, where the two questions are the choice itself
+ * (owner / tenant) and the button follows the choice. Fits one phone screen.
  */
 export function Hero() {
   const h = copy.hero;
@@ -28,27 +20,12 @@ export function Hero() {
   }));
 
   return (
-    <section className="hero" aria-labelledby="hero-h">
-      <h1 id="hero-h" className="h1">
-        {h.titleLines.map((line, i) => (
-          <span key={line} className="mask-line">
-            <span style={{ animationDelay: `calc(var(--intro) + ${i * 80}ms)` }}>{line}</span>
-          </span>
-        ))}
-      </h1>
-      <p className="hero-sub">{h.sub}</p>
-
-      <HeroSlides slides={slides} tag={h.photoTag} />
-
-      <HeroDoors />
-      <ul className="hero-trust">
-        {h.points.map((p) => (
-          <li key={p}>
-            <Check />
-            {p}
-          </li>
-        ))}
-      </ul>
+    <section className="hero hero-x" aria-labelledby="hero-h">
+      <div className="hx-canvas">
+        <HeroSlides slides={slides} tag={h.photoTag} sizes="(min-width: 1024px) 1240px, 100vw" />
+        <div className="hx-scrim" aria-hidden="true" />
+        <HeroPicker />
+      </div>
     </section>
   );
 }

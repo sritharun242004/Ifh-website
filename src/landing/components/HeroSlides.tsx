@@ -45,7 +45,16 @@ function NoteIcon({ icon }: { icon: NonNullable<HeroNote["icon"]> }) {
  * Changes every 3.5 s after the intro; tap the photo for the next one. Pauses while the hero is
  * off screen or the tab is hidden. With reduced motion it does not change by itself.
  */
-export function HeroSlides({ slides, tag }: { slides: HeroSlide[]; tag: string }) {
+export function HeroSlides({
+  slides,
+  tag,
+  sizes = "(min-width: 480px) 440px, 92vw",
+}: {
+  slides: HeroSlide[];
+  tag: string;
+  /** Image `sizes`; the full-bleed hero canvas passes a wider one. */
+  sizes?: string;
+}) {
   const [index, setIndex] = useState(0);
   const [ticks, setTicks] = useState(0); // restarts the timer after a tap
   const root = useRef<HTMLElement>(null);
@@ -92,7 +101,7 @@ export function HeroSlides({ slides, tag }: { slides: HeroSlide[]; tag: string }
                 alt={i === index ? s.alt : ""}
                 fill
                 priority={i === 0}
-                sizes="(min-width: 480px) 440px, 92vw"
+                sizes={sizes}
                 style={s.focus ? { objectPosition: s.focus } : undefined}
               />
             ) : (

@@ -18,7 +18,7 @@ export const copy = {
   hero: {
     /** One question for each side: owners (house empty?) and tenants (looking for a house?). */
     titleLines: ["Veedu gaaliya irukka?", "Veedu thedureengala?"],
-    sub: "Broker illama, owner-um tenant-um direct-ah pesunga.",
+    sub: "Broker illama, owner-um tenant-um direct\u2011ah pesunga.", // non-breaking hyphen
     photoTag: "Real homes",
     /** One message per hero photo (same order as config.heroSlides). Simple English. */
     notes: [
@@ -28,12 +28,12 @@ export const copy = {
       { icon: "calendar", title: "House visit fixed: Sunday, 11 AM", verified: true, meta: "Arun" },
       { icon: "rupee", title: "Deal done! ₹0 paid to broker", meta: "Today" },
     ],
-    /** Small trust line under the two doors. */
-    points: ["Verified owners and tenants", "Your number stays hidden", "Takes 1 minute"],
-    /** One door per question: owners post their house, tenants post what they need. */
-    doors: {
-      owner: { tag: "House owner", title: "Free-ah post pannunga" },
-      tenant: { tag: "Tenant", title: "Veedu thedunga", meta: "Broker fee ₹0" },
+    /** Small trust line under the hero button. */
+    points: ["Verified owners and tenants", "Your number stays hidden"],
+    /** The CTA under the question picker, per side. */
+    picker: {
+      owner: { cta: "Free-ah post pannunga" },
+      tenant: { cta: "Requirement post pannunga", meta: "Broker fee ₹0" },
     },
     cta: "Free-ah Post Pannunga",
     counterLabel: "free spots left",

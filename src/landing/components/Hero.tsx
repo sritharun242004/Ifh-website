@@ -1,30 +1,16 @@
-import { config } from "@/landing/config";
-import { copy } from "@/landing/copy";
-import { findSlotImage } from "@/landing/lib/slots";
+import { HeroPhone } from "./HeroPhone";
 import { HeroPicker } from "./HeroPicker";
-import { type HeroSlide, HeroSlides } from "./HeroSlides";
 
 /**
- * Section 1: one immersive canvas. The home photos fill it (slow drift, tap for the next one);
- * the copy sits at the bottom over a soft scrim, where the two questions are the choice itself
- * (owner / tenant) and the button follows the choice. Fits one phone screen.
+ * Section 1, app-style: both questions, an Owner | Tenant switch and one button on the left;
+ * a phone with the real iFindHouse screen for the chosen side on the right (below on phones).
  */
 export function Hero() {
-  const h = copy.hero;
-  // Photo files are looked up on the server; the slides themselves run on the client.
-  const slides: HeroSlide[] = config.heroSlides.map((s, i) => ({
-    src: findSlotImage(s.slot),
-    alt: s.alt,
-    focus: "focus" in s ? s.focus : undefined,
-    note: h.notes[i % h.notes.length],
-  }));
-
   return (
-    <section className="hero hero-x" aria-labelledby="hero-h">
-      <div className="hx-canvas">
-        <HeroSlides slides={slides} tag={h.photoTag} sizes="(min-width: 1024px) 1240px, 100vw" />
-        <div className="hx-scrim" aria-hidden="true" />
+    <section className="hero hero-app" aria-labelledby="hero-h">
+      <div className="ha-canvas">
         <HeroPicker />
+        <HeroPhone />
       </div>
     </section>
   );

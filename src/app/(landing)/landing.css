@@ -1905,259 +1905,311 @@ a {
 
 
 /* ==========================================================================
-   Hero: one immersive canvas — home photos full-bleed, the copy over a scrim
-   at the bottom, and the two questions as the owner / tenant choice.
+   Hero, app-style: both questions + Owner | Tenant switch + one button,
+   beside a phone showing the real app screen for the chosen side.
    ========================================================================== */
-.hero.hero-x {
+.hero.hero-app {
   display: block;
   max-width: none;
   min-height: 0;
   padding: 6px 10px 0;
 }
-.hx-canvas {
+.ha-canvas {
   position: relative;
   isolation: isolate;
-  height: calc(100svh - var(--topbar-h) - 16px);
-  min-height: 560px;
-  max-height: 820px;
+  display: grid;
   overflow: hidden;
   border-radius: 28px;
-  background: var(--pine);
-  animation: fade-in 700ms calc(var(--intro) + 100ms) ease both;
-}
-/* the slider fills the canvas */
-.hero-x .hero-card {
-  position: absolute;
-  inset: 0;
-  height: auto; /* beat the old desktop photo height */
-  align-self: stretch; /* the old desktop rule centres it, which shrinks an absolute box to 0 */
-  justify-self: stretch;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  animation: none;
-}
-.hero-x .hero-photo {
-  position: absolute;
-  inset: 0;
-  align-self: stretch;
-  min-height: 0;
-  max-height: none;
-  border-radius: 0;
-}
-.hero-x .hero-photo-tag { display: none; }
-.hero-x .hero-dots { top: 18px; right: 18px; z-index: 3; }
-.hero-x .hero-note-card {
-  top: 16px;
-  bottom: auto;
-  left: 16px;
-  right: auto;
-  width: min(300px, calc(100% - 92px));
-  z-index: 3;
-}
-.hx-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
+  padding: 30px 20px 0;
   background:
-    linear-gradient(180deg, rgba(4, 34, 26, 0) 32%, rgba(4, 34, 26, 0.55) 58%, rgba(4, 34, 26, 0.9) 100%),
-    radial-gradient(120% 70% at 0% 100%, rgba(4, 34, 26, 0.55), rgba(4, 34, 26, 0) 70%);
+    radial-gradient(90% 60% at 80% 85%, rgba(211, 228, 193, 0.95), rgba(211, 228, 193, 0) 70%),
+    linear-gradient(180deg, #f3f6ee 0%, #e9f0e1 100%);
 }
-.hx-copy {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  padding: 0 18px 20px;
-  color: var(--white);
-  pointer-events: none; /* taps on empty space reach the photo (next slide) */
-}
-.hx-copy a,
-.hx-copy button { pointer-events: auto; }
 
-/* The questions: each is a button; the chosen one gets the leaf pill (wipes in). */
-.hx-q {
+/* --- copy --- */
+.ha-q {
   display: grid;
   justify-items: start;
-  gap: 4px;
-  margin: 0 0 0 -12px;
+  margin: 0;
   font-family: var(--head);
   font-weight: 800;
-  font-size: clamp(24px, 6.9vw, 64px);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
+  font-size: clamp(27px, 7.6vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
-.hx-q-line {
-  position: relative;
-  padding: 0.08em 0.36em 0.12em;
+.ha-q-line {
+  padding: 0;
   border: 0;
-  border-radius: 999px;
   background: none;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(28, 28, 28, 0.26);
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
   animation: fade-up 600ms var(--ease-out) both;
-  transition: color 320ms var(--ease-out);
+  transition: color 360ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
-.hx-q-line::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--leaf, #d3e4c1);
-  clip-path: inset(0 100% 0 0 round 999px);
-  transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hx-q-line > span { position: relative; z-index: 1; }
-.hx-q-line[aria-pressed="true"] { color: var(--ink); }
-.hx-q-line[aria-pressed="true"]::before { clip-path: inset(0 0 0 0 round 999px); }
-.hx-q-line:not([aria-pressed="true"]):hover { color: var(--white); }
-.hx-q-line:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--white);
-}
+.ha-q-line[aria-pressed="true"] { color: var(--ink); }
+.ha-q-line:not([aria-pressed="true"]):hover { color: rgba(28, 28, 28, 0.5); }
+.ha-q-line:focus-visible { outline: 2px solid var(--pine); outline-offset: 4px; border-radius: 8px; }
 
-.hx-sub {
-  max-width: 34ch;
+.ha-sub {
+  max-width: 36ch;
   margin-top: 12px;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: clamp(15px, 4vw, 19px);
+  color: #4f5d59;
+  font-size: clamp(15px, 4vw, 18px);
   line-height: 1.45;
-  animation: fade-up 600ms calc(var(--intro) + 220ms) var(--ease-out) both;
+  animation: fade-up 600ms calc(var(--intro) + 200ms) var(--ease-out) both;
 }
 
-.hx-actions {
-  display: grid;
-  gap: 10px;
-  margin-top: 18px;
-  animation: fade-up 600ms calc(var(--intro) + 320ms) var(--ease-out) both;
+/* Owner | Tenant segmented switch with a sliding pine thumb */
+.ha-switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  justify-self: start;
+  width: min(100%, 320px);
+  margin-top: 20px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 1px 0 rgba(20, 69, 59, 0.06), 0 10px 24px -14px rgba(20, 69, 59, 0.35);
+  animation: fade-up 600ms calc(var(--intro) + 280ms) var(--ease-out) both;
 }
-.hx-cta#hero-cta {
-  margin-top: 0;
-  animation: none;
+.ha-switch-thumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: 999px;
+  background: var(--pine);
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.hx-cta#hero-cta::after { content: none; }
-.hx-cta {
+.ha-switch[data-active="tenant"] .ha-switch-thumb { transform: translateX(100%); }
+.ha-switch-opt {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--pine);
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: 15.5px;
+  cursor: pointer;
+  transition: color 300ms var(--ease-out);
+}
+.ha-switch-opt svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ha-switch-opt[aria-checked="true"] { color: var(--white); }
+.ha-switch-opt:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--pine); }
+
+/* the one button, following the choice */
+.ha-cta#hero-cta { animation: fade-up 600ms calc(var(--intro) + 360ms) var(--ease-out) both; }
+.ha-cta#hero-cta::after { content: none; }
+.ha-cta {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: min(100%, 380px);
   height: 58px;
+  margin-top: 14px;
   padding: 0 7px 0 24px;
   border-radius: 999px;
-  background: var(--leaf, #d3e4c1);
-  color: var(--ink);
+  background: var(--pine);
+  color: var(--white);
   font-family: var(--head);
   font-weight: 800;
   font-size: 17px;
   text-decoration: none;
-  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 16px 30px -16px rgba(20, 69, 59, 0.75);
   transition: transform 160ms var(--ease-out), background-color 160ms;
 }
-.hx-cta-label { animation: fade-up 360ms var(--ease-out) both; }
-.hx-cta-arrow {
+.ha-cta-label { animation: fade-up 360ms var(--ease-out) both; }
+.ha-cta-arrow {
   display: grid;
   place-items: center;
   flex: none;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--pine);
-  color: var(--leaf, #d3e4c1);
+  background: var(--leaf, #d3e4c1);
+  color: var(--pine);
   transition: transform 200ms var(--ease-out);
 }
-.hx-cta-arrow svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+.ha-cta-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) {
-  .hx-cta:hover { background: #e2eed6; }
-  .hx-cta:hover .hx-cta-arrow { transform: translateX(3px); }
+  .ha-cta:hover { background: #0f3a31; }
+  .ha-cta:hover .ha-cta-arrow { transform: translateX(3px); }
 }
-.hx-cta:active { transform: scale(0.98); }
-.hx-cta:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--white); }
+.ha-cta:active { transform: scale(0.98); }
+.ha-cta:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--pine); }
 
-.hx-meta {
+.ha-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding-left: 6px;
-  color: rgba(255, 255, 255, 0.84);
+  margin-top: 10px;
+  padding-left: 8px;
+  color: #4f5d59;
   font-size: 13.5px;
   font-weight: 600;
   animation: fade-in 300ms ease both;
 }
-.hx-meta .live-dot { background: #8fe3a4; }
-.hx-num { font-family: var(--num); font-weight: 800; color: var(--white); }
-.hx-num.is-loading { opacity: 0.6; }
+.ha-num { font-family: var(--num); font-weight: 800; color: var(--pine); }
+.ha-num.is-loading { opacity: 0.6; }
 
-.hx-trust {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 14px 0 0;
-  padding: 14px 0 0 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  list-style: none;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 13px;
-  font-weight: 600;
-  animation: fade-up 600ms calc(var(--intro) + 420ms) var(--ease-out) both;
+/* --- phone + bubbles --- */
+.ha-visual {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  height: 330px; /* phones: the phone rises from the bottom edge, its top half in view */
+  margin-top: 26px;
+  animation: fade-up 700ms calc(var(--intro) + 300ms) var(--ease-out) both;
 }
-.hx-trust li { display: inline-flex; align-items: center; gap: 5px; }
-.hx-trust svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: var(--leaf, #d3e4c1);
-  stroke-width: 2.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.ha-glow {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 69, 59, 0.16), rgba(20, 69, 59, 0) 68%);
+  transform: translateX(-50%);
+}
+.ha-phone {
+  --pw: 250px;
+  position: relative;
+  width: var(--pw);
+  height: calc(var(--pw) * 2 + 18px);
+  padding: 9px;
+  border-radius: calc(var(--pw) * 0.17);
+  background: #111816;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.08),
+    0 30px 60px -28px rgba(14, 50, 42, 0.6);
+}
+.ha-island {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 50%;
+  width: 30%;
+  height: 22px;
+  border-radius: 99px;
+  background: #111816;
+  transform: translateX(-50%);
+}
+.ha-screens {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--pw) * 0.14);
+  background: var(--white);
+}
+.ha-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  transition: opacity 420ms var(--ease-out), transform 520ms var(--ease-out);
+}
+.ha-screen.is-active { opacity: 1; transform: none; }
+
+.ha-bubble {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 250px;
+  padding: 10px 14px 10px 10px;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 14px 30px -14px rgba(14, 50, 42, 0.45);
+  animation: bubble-in 520ms var(--ease-out) both;
+}
+.ha-bubble--1 { left: 0; top: 34px; }
+.ha-bubble--2 { right: 0; top: 150px; animation-delay: 140ms; }
+.ha-bubble-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: var(--white);
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: 14px;
+}
+.ha-bubble--2 .ha-bubble-avatar { background: var(--leaf, #d3e4c1); color: var(--pine); }
+.ha-bubble-text { display: grid; gap: 1px; min-width: 0; }
+.ha-bubble-text strong { color: var(--ink); font-size: 13px; line-height: 1.25; }
+.ha-bubble-text span { color: #4f5d59; font-size: 11.5px; }
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: none; }
 }
 
 @media (min-width: 1024px) {
-  .hero.hero-x {
+  .hero.hero-app {
     max-width: 1320px;
+    margin: 0 auto;
     padding: 10px var(--gutter) 0;
   }
-  .hx-canvas {
-    height: min(calc(100svh - var(--topbar-h) - 28px), 760px);
+  .ha-canvas {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    align-items: center;
+    min-height: min(calc(100svh - var(--topbar-h) - 28px), 740px);
+    padding: 0 0 0 64px;
     border-radius: 36px;
-  }
-  .hx-scrim {
     background:
-      linear-gradient(90deg, rgba(4, 34, 26, 0.86) 0%, rgba(4, 34, 26, 0.55) 42%, rgba(4, 34, 26, 0) 70%),
-      linear-gradient(180deg, rgba(4, 34, 26, 0) 55%, rgba(4, 34, 26, 0.45) 100%);
+      radial-gradient(60% 75% at 78% 60%, rgba(211, 228, 193, 0.95), rgba(211, 228, 193, 0) 72%),
+      linear-gradient(120deg, #f4f7ef 0%, #e8efe0 100%);
   }
-  .hx-copy {
-    right: auto;
-    width: min(640px, 56%);
-    padding: 0 0 52px 56px;
+  .ha-copy { padding: 56px 0; }
+  .ha-q { font-size: clamp(42px, 3.7vw, 60px); }
+  .ha-q-line { white-space: nowrap; }
+  .ha-sub { font-size: 19px; margin-top: 16px; }
+  .ha-switch { margin-top: 30px; width: 340px; }
+  .ha-cta { margin-top: 16px; height: 62px; font-size: 18px; width: 380px; }
+  .ha-visual {
+    height: 100%;
+    min-height: 600px;
+    margin: 0;
+    align-items: center;
   }
-  .hx-q { font-size: clamp(38px, 3.6vw, 56px); margin-left: -18px; }
-  .hx-q-line { white-space: nowrap; }
-  .hx-actions {
-    grid-template-columns: auto;
-    justify-items: start;
-  }
-  .hx-cta { min-width: 360px; height: 62px; font-size: 18px; }
-  .hero-x .hero-note-card { top: auto; bottom: 40px; left: auto; right: 36px; width: 320px; }
-  .hero-x .hero-dots { top: 26px; right: 30px; }
+  .ha-phone { --pw: 288px; }
+  .ha-glow { top: 50%; width: 520px; height: 520px; transform: translate(-50%, -50%); }
+  .ha-bubble--1 { left: -6%; top: 20%; }
+  .ha-bubble--2 { right: 2%; top: auto; bottom: 18%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hx-q-line::before, .hx-cta, .hx-cta-arrow { transition: none; }
+  .ha-switch-thumb, .ha-screen, .ha-q-line, .ha-cta, .ha-cta-arrow { transition: none; }
+  .ha-bubble { animation: none; }
 }
 
 @keyframes fade-in {

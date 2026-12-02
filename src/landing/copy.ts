@@ -35,6 +35,27 @@ export const copy = {
       owner: { cta: "Free-ah post pannunga" },
       tenant: { cta: "Requirement post pannunga", meta: "Broker fee ₹0" },
     },
+    /** Owner | Tenant switch labels (same words as the form's switch). */
+    switchLabel: "I am a",
+    /** The app screen in the hero phone + the two message bubbles beside it, per side. */
+    phone: {
+      owner: {
+        screen: "/landing/app/owner-2-chosen-photos.webp",
+        alt: "iFindHouse app: an owner's house photos, the first one set as the cover",
+        bubbles: [
+          { avatar: "R", title: "Ravi wants to see your house", meta: "Verified tenant · Just now" },
+          { avatar: "₹", title: "₹0 paid to broker", meta: "Deal done · Today" },
+        ],
+      },
+      tenant: {
+        screen: "/landing/app/owner-3-contact-hidden.webp",
+        alt: "iFindHouse app: a 2BHK in Tenkasi for ₹12,000 a month, owner contact ready to unlock",
+        bubbles: [
+          { avatar: "S", title: "Owner Selvam: Sunday visit okay", meta: "Verified owner · 2 min ago" },
+          { avatar: "₹", title: "New 2BHK in Tenkasi", meta: "₹12,000 / month · No broker" },
+        ],
+      },
+    },
     cta: "Free-ah Post Pannunga",
     counterLabel: "free spots left",
     counterGone: "All 500 free spots taken",

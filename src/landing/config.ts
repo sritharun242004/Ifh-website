@@ -23,11 +23,13 @@ export const config = {
    *  Wide (3:2) photos of good, ordinary Indian homes. Current files are free Pexels photos
    *  (Pexels licence: free for commercial use, no credit needed). */
   heroSlides: [
+    // Real rental homes, the way a no-broker listing shows them (not styled show-flats).
     // focus (optional): which part of the photo stays in view when cropped, as CSS object-position
-    { slot: "hero-3", alt: "A bright living room in a rented flat" },
-    { slot: "hero-house", alt: "A two-storey house with red tiled roofs in Virudhunagar", focus: "50% 85%" },
-    { slot: "hero-bedroom", alt: "A clean bedroom with a big window and tiled floor" },
-    { slot: "hero-kitchen", alt: "An Indian kitchen with a black granite counter and gas stove" },
-    { slot: "hero-living", alt: "A modern living room in a Coimbatore home" },
+    { slot: "hero-house", alt: "A tiled-roof house for rent in a Tamil Nadu town", focus: "50% 85%" },
+    { slot: "hero-flats", alt: "An apartment block with balconies, flats for rent" },
+    { slot: "hero-3", alt: "The living room of a rented flat with a wooden sofa" },
+    { slot: "hero-empty-room", alt: "An empty, unfurnished room ready to move in" },
+    { slot: "hero-kitchen", alt: "A kitchen with a granite counter and tiled wall" },
+    { slot: "hero-balconies", alt: "Flats with balconies and air conditioners in an Indian city", focus: "50% 40%" },
   ],
 } as const;

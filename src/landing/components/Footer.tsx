@@ -2,7 +2,7 @@ import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { LogoMark } from "./Logo";
 
-/** Tiny footer: logo, name, Privacy · Terms, WhatsApp help. */
+/** Tiny footer: logo, name, Privacy · Terms · WhatsApp help · Photo credits. */
 export function Footer() {
   const f = copy.footer;
   return (
@@ -19,6 +19,8 @@ export function Footer() {
         <a href={`https://wa.me/${config.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
           {f.help}
         </a>
+        <span aria-hidden="true">·</span>
+        <a href="/photo-credits">{f.credits}</a>
       </p>
     </footer>
   );

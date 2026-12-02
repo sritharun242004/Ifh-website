@@ -23,13 +23,22 @@ export const config = {
    *  Wide (3:2) photos of good, ordinary Indian homes. Current files are free Pexels photos
    *  (Pexels licence: free for commercial use, no credit needed). */
   heroSlides: [
-    // Real rental homes, the way a no-broker listing shows them (not styled show-flats).
-    // focus (optional): which part of the photo stays in view when cropped, as CSS object-position
-    { slot: "hero-house", alt: "A tiled-roof house for rent in a Tamil Nadu town", focus: "50% 85%" },
-    { slot: "hero-flats", alt: "An apartment block with balconies, flats for rent" },
-    { slot: "hero-3", alt: "The living room of a rented flat with a wooden sofa" },
-    { slot: "hero-empty-room", alt: "An empty, unfurnished room ready to move in" },
-    { slot: "hero-kitchen", alt: "A kitchen with a granite counter and tiled wall" },
-    { slot: "hero-balconies", alt: "Flats with balconies and air conditioners in an Indian city", focus: "50% 40%" },
+    // Real homes (Wikimedia Commons, CC BY / CC BY-SA) — ordinary houses and flats, not styled
+    // show-flats. Credits: config.photoCredits + /photo-credits. focus = CSS object-position when cropped.
+    { slot: "home-upstairs", alt: "A two-storey house with an outside staircase to the upstairs portion, Anna Nagar, Chennai", focus: "50% 60%" },
+    { slot: "home-courtallam", alt: "An independent house with a gate in Courtallam, Tenkasi district" },
+    { slot: "home-flats", alt: "An apartment complex with low-rise blocks of flats in Chennai" },
+    { slot: "home-two-storey", alt: "A two-storey family house with a balcony and a gate" },
+    { slot: "home-gate", alt: "A white independent house behind a gate in a residential street" },
+    { slot: "home-small", alt: "A small single-storey house with a grille gate" },
+  ],
+  /** Attribution for the hero photos (required by their CC licences); shown on /photo-credits. */
+  photoCredits: [
+    { slot: "home-upstairs", title: "History-of-Annanagar-Tower-Old-Style-House.jpg", author: "Destination8infinity", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:History-of-Annanagar-Tower-Old-Style-House.jpg" },
+    { slot: "home-courtallam", title: "Courtallam House - panoramio.jpg", author: "scivilian", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://commons.wikimedia.org/wiki/File:Courtallam_House_-_panoramio.jpg" },
+    { slot: "home-flats", title: "Jain Nakshatra - panoramio.jpg", author: "JayakanthanG", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:Jain_Nakshatra_-_panoramio.jpg" },
+    { slot: "home-two-storey", title: "Auroville house (6297365869).jpg", author: "Barry Pousman from New York, NY", license: "CC BY 2.0", licenseUrl: "https://creativecommons.org/licenses/by/2.0/", source: "https://commons.wikimedia.org/wiki/File:Auroville_house_(6297365869).jpg" },
+    { slot: "home-gate", title: "Ananda Bhavanam - panoramio.jpg", author: "anandavarshi07", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://commons.wikimedia.org/wiki/File:Ananda_Bhavanam_-_panoramio.jpg" },
+    { slot: "home-small", title: "ChamakunnuHouse1.jpg", author: "Jobyjohnkj at English Wikipedia", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:ChamakunnuHouse1.jpg" },
   ],
 } as const;

@@ -2133,3 +2133,17 @@ a {
 .chips.chips-wide {
   grid-template-columns: repeat(2, 1fr);
 }
+
+/* Phones: no pop-up message card on the hero photos (the photo speaks for itself). */
+@media (max-width: 1023px) {
+  .hero-app .hero-note-card { display: none; }
+  .hero-app .hero-card { padding-bottom: 0; height: 320px; }
+}
+
+/* Phones: "Unga veedu" — a bigger phone (the real screens are the point), smaller step numbers. */
+@media (max-width: 767px) {
+  .privacy .app-phone { --ph: clamp(300px, 50svh, 430px); }
+  .privacy-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+  .privacy .wheel-num { font-size: 15px; }
+  .privacy .wheel-tick.is-active .wheel-num { font-size: clamp(34px, 10vw, 44px); }
+}

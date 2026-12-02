@@ -119,6 +119,7 @@ export const copy = {
     privacy: "Privacy",
     terms: "Terms",
     help: "WhatsApp help",
+    credits: "Photo credits",
   },
 
   /** Mode switch in the top bar (Swiggy/Zepto style): the whole page follows it. */

@@ -6,9 +6,12 @@ import { copy } from "@/landing/copy";
 import { Rupee3D } from "./Rupee3D";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** Once the reveal has played in this visit, it never pins again (scrolling back is normal). */
+const SEEN_KEY = "ifh-zero-seen";
 
 /**
- * Section 2: pinned for ~1.5 screens, plays once.
+ * Section 2: pinned for ~1.5 screens the FIRST time only, plays once. When the sequence lands the
+ * pin is removed (scroll position kept), and the rest of the visit scrolls past it normally.
  * "No more" → "1 MONTH RENT / to the broker." → strike → ₹10,000 counts to 0 → 3D ₹0 drops in → payoff.
  * Markup renders the FINAL state, so no-JS and reduced-motion users see everything.
  * GSAP + ScrollTrigger load lazily, off the critical path.
@@ -18,7 +21,13 @@ export function ZeroReveal() {
   const [landed, setLanded] = useState(false);
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(SEEN_KEY) === "1";
+    } catch {
+      /* storage blocked: just play it */
+    }
+    if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setLanded(true);
       return;
     }
@@ -36,6 +45,27 @@ export function ZeroReveal() {
       const count = q(".zero-count")[0] as HTMLElement;
       const n = { v: config.sampleMonthlyRent };
 
+      // Filled in below; the timeline's onComplete releases it.
+      let pinTrigger: { start: number; end: number; kill: (revert?: boolean) => void } | null = null;
+      const release = () => {
+        setLanded(true);
+        try {
+          sessionStorage.setItem(SEEN_KEY, "1");
+        } catch {
+          /* ignore */
+        }
+        const st = pinTrigger;
+        if (!st) return;
+        pinTrigger = null;
+        // Removing the pin removes its 1.5-screen spacer: keep the same view on screen.
+        const dist = st.end - st.start;
+        const y = window.scrollY;
+        const target = y <= st.start ? y : y >= st.end ? y - dist : st.start;
+        st.kill(true);
+        window.scrollTo({ top: target, behavior: "instant" as ScrollBehavior });
+        ScrollTrigger.refresh();
+      };
+
       const ctx = gsap.context(() => {
         gsap.set(q(".zero-kicker"), { opacity: 0, y: 12 });
         gsap.set(q(".zero-line > span"), { yPercent: 130 });
@@ -45,7 +75,7 @@ export function ZeroReveal() {
         count.textContent = inr(n.v);
 
         const tl = gsap
-          .timeline({ paused: true, onComplete: () => setLanded(true) })
+          .timeline({ paused: true, onComplete: release })
           .to(q(".zero-kicker"), { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" })
           .to(q(".zero-head .zero-line > span"), { yPercent: 0, duration: 0.7, ease: "power3.out", stagger: 0.08 }, "-=0.15")
           .to(q(".zero-strike"), { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, "+=0.15")
@@ -66,6 +96,7 @@ export function ZeroReveal() {
         const pin = q(".zero-pin")[0];
         // Pin: holds the section for ~1.5 screens.
         const st = ScrollTrigger.create({ trigger: pin, start: "top top+=56", end: "+=150%", pin: true, anticipatePin: 1 });
+        pinTrigger = st;
         // Play: starts a little BEFORE the pin, so the sequence is already running when it locks
         // and can never sit blank if the scroll stops exactly on the pin line.
         ScrollTrigger.create({
@@ -75,7 +106,7 @@ export function ZeroReveal() {
           onEnter: () => tl.play(),
         });
         // Landed below the section (reload mid-page): show the final state.
-        if (st.progress >= 1) tl.progress(1);
+        if (st.progress >= 1) tl.progress(1); // fires onComplete -> release
       }, root);
       revert = () => ctx.revert();
     })();

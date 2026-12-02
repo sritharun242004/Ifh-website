@@ -131,7 +131,7 @@ export async function completeLead(
     if (!lead) return null;
     const alreadyCompleted = lead.position !== null;
     if (alreadyCompleted) return { position: lead.position!, name: lead.name, phone: lead.phone, alreadyCompleted };
-    Object.assign(lead, step2);
+    Object.assign(lead, step2, { photoUrls });
     lead.position = [...mem.values()].filter((l) => l.position !== null).length + 1;
     return { position: lead.position!, name: lead.name, phone: lead.phone, alreadyCompleted };
   }
@@ -221,7 +221,7 @@ export async function listLeads(): Promise<AdminLead[]> {
     return [...mem.values()].map((l) => ({
       token: l.token, name: l.name, phone: l.phone, town: l.town, homeType: (l as { homeType?: string }).homeType ?? null,
       locationText: l.locationText ?? null, lat: l.lat ?? null, lng: l.lng ?? null,
-      availability: l.availability ?? null, photoUrls: [], photoCount: l.photoCount ?? 0,
+      availability: l.availability ?? null, photoUrls: (l as { photoUrls?: string[] }).photoUrls ?? [], photoCount: l.photoCount ?? 0,
       waConsent: Boolean(l.waConsent), utm: l.utm ?? {}, fbclid: l.fbclid ?? null,
       position: l.position, status: ((l as { status?: LeadStatus }).status ?? "new"),
       completed: l.position !== null, createdAt: new Date().toISOString(),

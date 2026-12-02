@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { completeLead, markWhatsAppSent } from "@/landing/lib/leads";
+import { ownPhotoUrls } from "@/landing/lib/photoStore";
 import { hasErrors, validateStep2 } from "@/landing/lib/validate";
 import { sendSignupConfirmation } from "@/landing/lib/whatsapp";
 
@@ -23,8 +24,8 @@ export async function POST(req: Request) {
   const eventId = typeof body.eventId === "string" ? body.eventId.slice(0, 64) : null;
 
   try {
-    // Photos: uploading is not wired yet (storage not chosen), so no URLs are stored; photo_count records intent.
-    const done = await completeLead(leadId, data, [], eventId);
+    // Photos were uploaded by the browser (presigned PUT); keep only URLs in this lead's folder.
+    const done = await completeLead(leadId, data, ownPhotoUrls(leadId, body.photoUrls), eventId);
     if (!done) return NextResponse.json({ error: "unknown_lead" }, { status: 404 });
 
     // Send once: not again when the same number completes a second time.

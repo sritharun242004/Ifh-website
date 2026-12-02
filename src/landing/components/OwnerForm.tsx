@@ -23,6 +23,35 @@ import { useSeats } from "./SeatsProvider";
 
 const F = copy.form;
 type Photo = { id: string; url: string; blob: Blob };
+
+/**
+ * Upload the chosen house photos straight to storage (presigned PUTs from /api/owner/photos).
+ * Best effort: a failed photo is skipped, and the sign-up is never blocked by uploads.
+ */
+async function uploadPhotos(leadId: string | null, photos: Photo[]): Promise<string[]> {
+  if (!leadId || photos.length === 0) return [];
+  try {
+    const types = photos.map((p) => (p.blob.type === "image/webp" ? "image/webp" : "image/jpeg"));
+    const res = await fetch("/api/owner/photos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ leadId, types }),
+    });
+    const { uploads } = (await res.json()) as { uploads?: { uploadUrl: string; url: string; maxBytes: number }[] };
+    if (!uploads?.length) return [];
+    const done = await Promise.all(
+      uploads.map(async (u, i) => {
+        const blob = photos[i]?.blob;
+        if (!blob || blob.size > u.maxBytes) return null;
+        const put = await fetch(u.uploadUrl, { method: "PUT", headers: { "Content-Type": types[i] }, body: blob }).catch(() => null);
+        return put?.ok ? u.url : null;
+      }),
+    );
+    return done.filter((u): u is string => !!u);
+  } catch {
+    return [];
+  }
+}
 type Done = { position: number; consent: boolean; name: string; waitlist: boolean };
 
 /** UTM params + fbclid from the landing URL (sent with step 1). */
@@ -170,8 +199,8 @@ export function OwnerForm() {
     setBusy(true);
     setFormError("");
     const eventId = newEventId();
-    // TODO(photos): upload `photos[].blob` once a file store is chosen, and send their URLs.
-    const res = await post<{ position: number }>("/api/owner/complete", { leadId: leadId.current, ...data, eventId });
+    const photoUrls = await uploadPhotos(leadId.current, photos);
+    const res = await post<{ position: number }>("/api/owner/complete", { leadId: leadId.current, ...data, photoUrls, eventId });
     setBusy(false);
     if (!res.ok) {
       const server = (res.data as { errors?: Errors<Step2> }).errors;

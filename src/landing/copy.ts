@@ -18,7 +18,7 @@ export const copy = {
   hero: {
     /** One question for each side: owners (house empty?) and tenants (looking for a house?). */
     titleLines: ["Veedu gaaliya irukka?", "Veedu thedureengala?"],
-    sub: "Broker illama, owner-um tenant-um direct\u2011ah pesunga.", // non-breaking hyphen
+    sub: "Owners and tenants talk directly. No broker, no commission.",
     photoTag: "Real homes",
     /** One message per hero photo (same order as config.heroSlides). Simple English. */
     notes: [

@@ -6,12 +6,11 @@ import { copy } from "@/landing/copy";
 import { Rupee3D } from "./Rupee3D";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-/** Once the reveal has played in this visit, it never pins again (scrolling back is normal). */
-const SEEN_KEY = "ifh-zero-seen";
 
 /**
- * Section 2: pinned for ~1.5 screens the FIRST time only, plays once. When the sequence lands the
- * pin is removed (scroll position kept), and the rest of the visit scrolls past it normally.
+ * Section 2: pinned for ~1.5 screens the first time it is reached on each page load, plays once.
+ * When the sequence lands the pin is removed (scroll position kept), so scrolling back past it is
+ * normal. A reload plays it again.
  * "No more" → "1 MONTH RENT / to the broker." → strike → ₹10,000 counts to 0 → 3D ₹0 drops in → payoff.
  * Markup renders the FINAL state, so no-JS and reduced-motion users see everything.
  * GSAP + ScrollTrigger load lazily, off the critical path.
@@ -21,13 +20,7 @@ export function ZeroReveal() {
   const [landed, setLanded] = useState(false);
 
   useEffect(() => {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY) === "1";
-    } catch {
-      /* storage blocked: just play it */
-    }
-    if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setLanded(true);
       return;
     }
@@ -49,11 +42,6 @@ export function ZeroReveal() {
       let pinTrigger: { start: number; end: number; kill: (revert?: boolean) => void } | null = null;
       const release = () => {
         setLanded(true);
-        try {
-          sessionStorage.setItem(SEEN_KEY, "1");
-        } catch {
-          /* ignore */
-        }
         const st = pinTrigger;
         if (!st) return;
         pinTrigger = null;

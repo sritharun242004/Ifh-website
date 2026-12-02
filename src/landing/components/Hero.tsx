@@ -2,6 +2,7 @@ import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { findSlotImage } from "@/landing/lib/slots";
 import { HeroCounter } from "./HeroCounter";
+import { HeroTenantCta } from "./HeroTenantCta";
 import { type HeroSlide, HeroSlides } from "./HeroSlides";
 import { ArrowRight } from "./Icons";
 
@@ -15,8 +16,8 @@ function Check() {
 
 /**
  * Section 1, built to be understood in one phone screen (360x560 visible and up), top to bottom:
- * question -> one-line answer -> homes with the messages an owner wants to get
- * -> 3 reasons -> one button -> small live seats line.
+ * two questions (owner + tenant) -> one-line answer -> homes with the messages an owner wants
+ * to get -> 3 reasons -> owner button + tenant button -> small live seats line.
  */
 export function Hero() {
   const h = copy.hero;
@@ -52,10 +53,13 @@ export function Hero() {
         ))}
       </ul>
 
-      <a id="hero-cta" className="btn-primary" href="#lock">
-        {h.cta}
-        <ArrowRight />
-      </a>
+      <div className="hero-ctas">
+        <a id="hero-cta" className="btn-primary" href="#lock">
+          {h.cta}
+          <ArrowRight />
+        </a>
+        <HeroTenantCta label={h.tenantCta} />
+      </div>
       <HeroCounter />
     </section>
   );

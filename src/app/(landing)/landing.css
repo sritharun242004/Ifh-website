@@ -1761,10 +1761,12 @@ a {
   .hero-points li {
     font-size: 18px;
   }
-  .hero-ctas {
+  .hero-doors {
     grid-area: cta;
-    max-width: 400px;
-    margin-top: 32px;
+    margin-top: 30px;
+  }
+  .hero-trust {
+    grid-area: seat;
   }
   .hero-seats {
     grid-area: seat;
@@ -1907,16 +1909,147 @@ a {
   text-align: left;
 }
 
-/* Hero buttons: owner (primary) + tenant (outline), stacked full width. */
-.hero-ctas {
+/* ---------- Hero: one door per question (owner / tenant) ---------- */
+.hero-doors {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: clamp(16px, 3svh, 30px);
+  margin-top: clamp(16px, 2.6svh, 26px);
 }
-.hero-ctas #hero-cta {
-  margin-top: 0;
+.door {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "icon . arrow"
+    "tag tag tag"
+    "title title title"
+    "meta meta meta";
+  align-content: start;
+  min-height: 148px;
+  padding: 14px 14px 15px;
+  border-radius: 20px;
+  text-decoration: none;
+  animation: fade-up 600ms calc(var(--intro) + 420ms) var(--ease-out) both;
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
-.hero-cta-tenant {
+.door--owner {
+  background: var(--pine);
+  color: var(--white);
+  box-shadow: 0 14px 28px -16px rgba(14, 50, 42, 0.7);
+}
+.door--tenant {
+  background: #eef2e8; /* leaf tint */
+  color: var(--pine);
+  box-shadow: inset 0 0 0 1px rgba(20, 69, 59, 0.14);
+  animation-delay: calc(var(--intro) + 500ms);
+}
+/* The owner door carries the old hero-button id (sticky CTA watches it): drop its pulse + ring. */
+.door#hero-cta {
   margin-top: 0;
-  animation: fade-up 600ms calc(var(--intro) + 480ms) var(--ease-out) both;
+  animation: fade-up 600ms calc(var(--intro) + 420ms) var(--ease-out) both;
+}
+.door#hero-cta::after {
+  content: none;
+}
+.door-icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.door--owner .door-icon { background: rgba(255, 255, 255, 0.14); }
+.door--tenant .door-icon { background: var(--white); }
+.door-icon svg,
+.door-arrow svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.door-arrow {
+  grid-area: arrow;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transition: transform 180ms var(--ease-out);
+}
+.door-arrow svg { width: 17px; height: 17px; stroke-width: 2.4; }
+.door--owner .door-arrow { background: var(--white); color: var(--pine); }
+.door--tenant .door-arrow { background: var(--pine); color: var(--white); }
+.door-tag {
+  grid-area: tag;
+  margin-top: 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.85;
+}
+.door-title {
+  grid-area: title;
+  margin-top: 2px;
+  font-family: var(--head);
+  font-weight: 800;
+  font-size: clamp(16px, 4.4vw, 19px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.door-meta {
+  grid-area: meta;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.door--owner .door-meta { color: rgba(255, 255, 255, 0.86); }
+.door--owner .live-dot { background: #8fe3a4; }
+.door-num { font-family: var(--num); font-weight: 800; color: var(--white); }
+.door-num.is-loading { opacity: 0.6; }
+@media (hover: hover) {
+  .door:hover { transform: translateY(-2px); }
+  .door--owner:hover { box-shadow: 0 20px 34px -16px rgba(14, 50, 42, 0.75); }
+  .door--tenant:hover { box-shadow: inset 0 0 0 1px rgba(20, 69, 59, 0.3), 0 14px 26px -18px rgba(14, 50, 42, 0.5); }
+  .door:hover .door-arrow { transform: translateX(3px); }
+}
+.door:active { transform: scale(0.98); }
+.door:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--pine);
+}
+
+.hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  animation: fade-up 600ms calc(var(--intro) + 560ms) var(--ease-out) both;
+}
+.hero-trust li { display: inline-flex; align-items: center; gap: 5px; }
+.hero-trust svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--pine);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: reduce) {
+  .door, .door-arrow { transition: none; }
 }

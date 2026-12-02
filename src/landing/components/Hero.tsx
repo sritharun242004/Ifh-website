@@ -1,10 +1,8 @@
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { findSlotImage } from "@/landing/lib/slots";
-import { HeroCounter } from "./HeroCounter";
-import { HeroTenantCta } from "./HeroTenantCta";
+import { HeroDoors } from "./HeroDoors";
 import { type HeroSlide, HeroSlides } from "./HeroSlides";
-import { ArrowRight } from "./Icons";
 
 function Check() {
   return (
@@ -16,8 +14,8 @@ function Check() {
 
 /**
  * Section 1, built to be understood in one phone screen (360x560 visible and up), top to bottom:
- * two questions (owner + tenant) -> one-line answer -> homes with the messages an owner wants
- * to get -> 3 reasons -> owner button + tenant button -> small live seats line.
+ * two questions (owner + tenant) -> one-line answer -> homes -> one door per question
+ * (owner: post free, with live seats; tenant: post a requirement) -> a small trust line.
  */
 export function Hero() {
   const h = copy.hero;
@@ -42,25 +40,15 @@ export function Hero() {
 
       <HeroSlides slides={slides} tag={h.photoTag} />
 
-      <ul className="hero-points">
+      <HeroDoors />
+      <ul className="hero-trust">
         {h.points.map((p) => (
           <li key={p}>
-            <span className="hero-tick" aria-hidden="true">
-              <Check />
-            </span>
+            <Check />
             {p}
           </li>
         ))}
       </ul>
-
-      <div className="hero-ctas">
-        <a id="hero-cta" className="btn-primary" href="#lock">
-          {h.cta}
-          <ArrowRight />
-        </a>
-        <HeroTenantCta label={h.tenantCta} />
-      </div>
-      <HeroCounter />
     </section>
   );
 }

@@ -18,8 +18,8 @@ export const copy = {
   hero: {
     /** One question for each side: owners (house empty?) and tenants (looking for a house?). */
     titleLines: ["Veedu gaaliya irukka?", "Veedu thedureengala?"],
-    sub: "Owners post free. Tenants find homes with no broker.",
-    photoTag: "Your house",
+    sub: "Broker illama, owner-um tenant-um direct-ah pesunga.",
+    photoTag: "Real homes",
     /** One message per hero photo (same order as config.heroSlides). Simple English. */
     notes: [
       { avatar: "K", title: "Karthik wants to see your house", verified: true, meta: "Just now" },
@@ -28,10 +28,14 @@ export const copy = {
       { icon: "calendar", title: "House visit fixed: Sunday, 11 AM", verified: true, meta: "Arun" },
       { icon: "rupee", title: "Deal done! ₹0 paid to broker", meta: "Today" },
     ],
-    points: ["₹0 broker commission", "Verified owners and tenants", "Your number stays hidden"],
+    /** Small trust line under the two doors. */
+    points: ["Verified owners and tenants", "Your number stays hidden", "Takes 1 minute"],
+    /** One door per question: owners post their house, tenants post what they need. */
+    doors: {
+      owner: { tag: "House owner", title: "Free-ah post pannunga" },
+      tenant: { tag: "Tenant", title: "Veedu thedunga", meta: "Broker fee ₹0" },
+    },
     cta: "Free-ah Post Pannunga",
-    /** Tenant button: switches the form to tenant mode and scrolls to it. */
-    tenantCta: "Veedu Thedunga",
     counterLabel: "free spots left",
     counterGone: "All 500 free spots taken",
     counterUnavailable: "First 500 owners free",

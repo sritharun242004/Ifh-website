@@ -5,7 +5,13 @@ import { copy } from "@/landing/copy";
 
 export type Step1 = { name: string; phone: string; town: string };
 export type Availability = (typeof copy.form.when.options)[number];
+/** Home types for both forms (owner: what they rent out; tenant: what they want). Default: House. */
+export const HOME_TYPES = ["House", "Apartment", "Villa", "Office space"] as const;
+export type HomeType = (typeof HOME_TYPES)[number];
+export const DEFAULT_HOME_TYPE: HomeType = "House";
+
 export type Step2 = {
+  homeType: HomeType | "";
   locationText: string;
   lat: number | null;
   lng: number | null;
@@ -47,8 +53,11 @@ export function validateStep2(input: Partial<Record<keyof Step2, unknown>>) {
   const errors: Errors<Step2> = {};
   if (!locationText && (lat === null || lng === null)) errors.locationText = E.location;
   if (!(copy.form.when.options as readonly string[]).includes(availability)) errors.availability = E.when;
+  const homeType = String(input.homeType ?? "") as Step2["homeType"];
+  if (!(HOME_TYPES as readonly string[]).includes(homeType)) errors.homeType = E.homeType;
   return {
     data: {
+      homeType,
       locationText,
       lat,
       lng,
@@ -65,13 +74,25 @@ export const hasErrors = (e: object) => Object.keys(e).length > 0;
 /* ---------- tenant requirement (tenant mode) ---------- */
 export const BHK_OPTIONS = ["1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK"] as const;
 export type Bhk = (typeof BHK_OPTIONS)[number];
+/** Monthly budget ranges a tenant picks from; `min` (₹) is also stored as the numeric budget. */
+export const BUDGET_RANGES = [
+  { label: "Under ₹5,000", min: 0 },
+  { label: "₹5,000 – 10,000", min: 5000 },
+  { label: "₹10,000 – 15,000", min: 10000 },
+  { label: "₹15,000 – 25,000", min: 15000 },
+  { label: "₹25,000+", min: 25000 },
+] as const;
+export type BudgetRange = (typeof BUDGET_RANGES)[number]["label"];
+
 export type TenantReq = {
   name: string;
   phone: string;
   town: string;
   area: string;
-  bhk: Bhk | "";
-  budget: number | null; // ₹ per month
+  homeType: HomeType | "";
+  bhk: Bhk | ""; // not asked for office space
+  budgetRange: BudgetRange | "";
+  budget: number | null; // ₹ per month: the range's lower bound
   moveIn: string; // YYYY-MM-DD
   waConsent: boolean;
 };
@@ -86,19 +107,23 @@ export function todayIST(now = new Date()) {
 export function validateTenant(input: Partial<Record<keyof TenantReq, unknown>>) {
   const base = validateStep1({ name: input.name, phone: input.phone, town: input.town });
   const area = String(input.area ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
-  const bhk = String(input.bhk ?? "") as TenantReq["bhk"];
-  const budgetRaw = typeof input.budget === "number" ? input.budget : Number(String(input.budget ?? "").replace(/[^\d]/g, ""));
-  const budget = Number.isFinite(budgetRaw) && budgetRaw > 0 ? Math.round(budgetRaw) : null;
+  const homeType = String(input.homeType ?? "") as TenantReq["homeType"];
+  const office = homeType === "Office space";
+  const bhk = (office ? "" : String(input.bhk ?? "")) as TenantReq["bhk"];
+  const range = BUDGET_RANGES.find((r) => r.label === String(input.budgetRange ?? ""));
+  const budgetRange = (range?.label ?? "") as TenantReq["budgetRange"];
+  const budget = range ? range.min : null;
   const moveIn = String(input.moveIn ?? "").slice(0, 10);
   const errors: Errors<TenantReq> = { ...base.errors };
   if (errors.town) errors.town = TE.town;
-  if (!(BHK_OPTIONS as readonly string[]).includes(bhk)) errors.bhk = TE.bhk;
-  if (budget === null || budget < 1000 || budget > 500000) errors.budget = TE.budget;
+  if (!(HOME_TYPES as readonly string[]).includes(homeType)) errors.homeType = TE.homeType;
+  if (!office && !(BHK_OPTIONS as readonly string[]).includes(bhk)) errors.bhk = TE.bhk;
+  if (!range) errors.budgetRange = TE.budget;
   const today = todayIST();
   const max = todayIST(new Date(Date.now() + 366 * 86_400_000));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(moveIn) || moveIn < today || moveIn > max) errors.moveIn = TE.moveIn;
   return {
-    data: { ...base.data, area, bhk, budget, moveIn, waConsent: input.waConsent === true } as TenantReq,
+    data: { ...base.data, area, homeType, bhk, budgetRange, budget, moveIn, waConsent: input.waConsent === true } as TenantReq,
     errors,
   };
 }

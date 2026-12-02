@@ -7,7 +7,9 @@ import { compressImage } from "@/landing/lib/compressImage";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   cleanPhone,
+  DEFAULT_HOME_TYPE,
   hasErrors,
+  HOME_TYPES,
   validateStep1,
   validateStep2,
   type Errors,
@@ -16,6 +18,7 @@ import {
 } from "@/landing/lib/validate";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
+import { SheetSelect } from "./SheetSelect";
 import { useSeats } from "./SeatsProvider";
 
 const F = copy.form;
@@ -57,6 +60,7 @@ export function OwnerForm() {
   const [s1, setS1] = useState<Step1>({ name: "", phone: "", town: "" });
   const [e1, setE1] = useState<Errors<Step1>>({});
   const [s2, setS2] = useState<Omit<Step2, "photoCount">>({
+    homeType: DEFAULT_HOME_TYPE,
     locationText: "",
     lat: null,
     lng: null,
@@ -332,6 +336,18 @@ export function OwnerForm() {
         </form>
       ) : (
         <form onSubmit={onSubmit} noValidate>
+          <SheetSelect
+            label={F.homeType.label}
+            sheetTitle={F.homeType.sheetTitle}
+            options={HOME_TYPES}
+            value={s2.homeType}
+            onChange={(v) => {
+              setS2({ ...s2, homeType: v });
+              setE2({ ...e2, homeType: undefined });
+            }}
+            error={e2.homeType}
+          />
+
           <div className="field">
             <label htmlFor={ids("locationText")}>{F.location.label}</label>
             <input

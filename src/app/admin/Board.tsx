@@ -58,6 +58,7 @@ const CardBody = memo(function CardBody({ lead }: { lead: Lead }) {
       <div className="leadMeta">
         <span className="ell">
           <MapPin size={12} />
+          {lead.homeType ? `${lead.homeType} · ` : ""}
           {lead.town}
           {lead.locationText ? ` · ${lead.locationText}` : ""}
         </span>

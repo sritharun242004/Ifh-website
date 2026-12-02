@@ -12,7 +12,9 @@ type Tenant = {
   phone: string;
   town: string;
   area: string | null;
+  homeType: string | null;
   bhk: string;
+  budgetRange: string | null;
   budget: number;
   moveIn: string;
   waConsent: boolean;
@@ -28,6 +30,8 @@ const STATUSES: { value: Status; label: string }[] = [
 const BHKS = ["All", "1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK"] as const;
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** Range the tenant picked; older rows (before ranges) show their typed amount. */
+const budgetText = (r: { budgetRange: string | null; budget: number }) => r.budgetRange ?? inr(r.budget);
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const moveDay = (ymd: string) => new Date(`${ymd}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -90,10 +94,10 @@ export default function Tenants() {
   };
 
   const exportCsv = () => {
-    const head = ["Received", "Name", "Phone", "Town", "Area", "House type", "Budget", "Move-in", "WhatsApp OK", "Status"];
+    const head = ["Received", "Name", "Phone", "Town", "Area", "Looking for", "Bedrooms", "Budget", "Move-in", "WhatsApp OK", "Status"];
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = visible.map((r) =>
-      [r.updatedAt.slice(0, 10), r.name, `+91${r.phone}`, r.town, r.area ?? "", r.bhk, String(r.budget), r.moveIn, r.waConsent ? "yes" : "no", r.status].map(esc).join(","),
+      [r.updatedAt.slice(0, 10), r.name, `+91${r.phone}`, r.town, r.area ?? "", r.homeType ?? "", r.bhk, budgetText(r), r.moveIn, r.waConsent ? "yes" : "no", r.status].map(esc).join(","),
     );
     const blob = new Blob([[head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
@@ -170,7 +174,7 @@ export default function Tenants() {
                 <th>Received</th>
                 <th>Tenant</th>
                 <th>Town / area</th>
-                <th>House</th>
+                <th>Looking for</th>
                 <th>Budget</th>
                 <th>Move-in</th>
                 <th>Status</th>
@@ -195,8 +199,11 @@ export default function Tenants() {
                     {r.town}
                     {r.area && <div className="muted">{r.area}</div>}
                   </td>
-                  <td>{r.bhk}</td>
-                  <td className="tNum">{inr(r.budget)}</td>
+                  <td>
+                    {r.homeType ?? "House"}
+                    {r.bhk && <div className="muted">{r.bhk}</div>}
+                  </td>
+                  <td className="tNum">{budgetText(r)}</td>
                   <td>{moveDay(r.moveIn)}</td>
                   <td>
                     <select

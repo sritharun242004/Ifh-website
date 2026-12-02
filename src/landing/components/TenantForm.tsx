@@ -6,6 +6,9 @@ import { copy } from "@/landing/copy";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   BHK_OPTIONS,
+  BUDGET_RANGES,
+  DEFAULT_HOME_TYPE,
+  HOME_TYPES,
   cleanPhone,
   hasErrors,
   todayIST,
@@ -16,11 +19,12 @@ import {
 } from "@/landing/lib/validate";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
+import { SheetSelect } from "./SheetSelect";
 
 const F = copy.tenant.form;
 /** Step label, Next and Back are shared with the owner form. */
 const S = copy.form;
-type Form = Omit<TenantReq, "budget"> & { budget: string };
+type Form = Omit<TenantReq, "budget">;
 type Done = { name: string; consent: boolean; updated: boolean };
 
 /** UTM params + fbclid from the landing URL. */
@@ -33,14 +37,12 @@ function readTracking() {
   return { utm, fbclid: q.get("fbclid") };
 }
 
-/** "8000" -> "8,000" (Indian grouping) while typing; the value sent is digits only. */
-const groupINR = (digits: string) => (digits ? Number(digits).toLocaleString("en-IN") : "");
-const ORDER: (keyof TenantReq)[] = ["name", "phone", "town", "bhk", "budget", "moveIn"];
+const ORDER: (keyof TenantReq)[] = ["name", "phone", "town", "homeType", "bhk", "budgetRange", "moveIn"];
 const STEP1: (keyof TenantReq)[] = ["name", "phone", "town"];
 
 /**
  * Tenant mode: house requirement in two steps, like the owner form — 1) name, phone, town;
- * 2) area, BHK, budget, move-in. Step 1 is checked on the device; one save at the end.
+ * 2) home type, bedrooms (not for offices), budget range, area, move-in. Step 1 is checked on the device; one save at the end.
  */
 export function TenantForm() {
   const uid = useId();
@@ -50,8 +52,9 @@ export function TenantForm() {
     phone: "",
     town: "",
     area: "",
+    homeType: DEFAULT_HOME_TYPE,
     bhk: "",
-    budget: "",
+    budgetRange: "",
     moveIn: "",
     waConsent: true,
   });
@@ -83,7 +86,7 @@ export function TenantForm() {
     setErr((e) => ({ ...e, [k]: undefined }));
   };
   const check = (k: keyof TenantReq) => {
-    const { errors } = validateTenant({ ...f, budget: f.budget });
+    const { errors } = validateTenant(f);
     setErr((e) => ({ ...e, [k]: errors[k] }));
   };
 
@@ -92,7 +95,7 @@ export function TenantForm() {
     if (!first) return;
     if (STEP1.includes(first)) setStep(1);
     requestAnimationFrame(() =>
-      document.getElementById(ids(first === "bhk" ? "bhk-0" : first))?.focus(),
+      document.getElementById(ids(first === "bhk" ? "bhk-0" : first === "budgetRange" ? "budget-0" : first))?.focus(),
     );
   };
 
@@ -108,7 +111,7 @@ export function TenantForm() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    const { data, errors } = validateTenant({ ...f, budget: f.budget });
+    const { data, errors } = validateTenant(f);
     setErr(errors);
     if (hasErrors(errors)) return focusFirst(errors);
     setBusy(true);
@@ -286,6 +289,57 @@ export function TenantForm() {
         </form>
       ) : (
         <form onSubmit={onSubmit} noValidate>
+          <SheetSelect
+            label={F.homeType.label}
+            sheetTitle={F.homeType.sheetTitle}
+            options={HOME_TYPES}
+            value={f.homeType}
+            onChange={(v) => set("homeType", v)}
+            error={err.homeType}
+          />
+
+          {f.homeType !== "Office space" && (
+            <fieldset className="field" aria-describedby={err.bhk ? ids("bhk-err") : undefined}>
+              <legend>{F.bhk.label}</legend>
+              <div className="chips">
+                {BHK_OPTIONS.map((o, i) => (
+                  <label key={o} className="chip">
+                    <input
+                      id={ids(`bhk-${i}`)}
+                      type="radio"
+                      name={ids("bhk")}
+                      value={o}
+                      checked={f.bhk === o}
+                      onChange={() => set("bhk", o)}
+                    />
+                    <span>{o}</span>
+                  </label>
+                ))}
+              </div>
+              {errOf("bhk")}
+            </fieldset>
+          )}
+
+          <fieldset className="field" aria-describedby={err.budgetRange ? ids("budgetRange-err") : undefined}>
+            <legend>{F.budget.label}</legend>
+            <div className="chips chips-wide">
+              {BUDGET_RANGES.map((r, i) => (
+                <label key={r.label} className="chip">
+                  <input
+                    id={ids(`budget-${i}`)}
+                    type="radio"
+                    name={ids("budget")}
+                    value={r.label}
+                    checked={f.budgetRange === r.label}
+                    onChange={() => set("budgetRange", r.label)}
+                  />
+                  <span>{r.label}</span>
+                </label>
+              ))}
+            </div>
+            {errOf("budgetRange")}
+          </fieldset>
+
           <div className="field">
             <label htmlFor={ids("area")}>
               {F.area.label} <span className="optional">{F.area.optional}</span>
@@ -299,50 +353,6 @@ export function TenantForm() {
               maxLength={120}
               onChange={(e) => set("area", e.target.value)}
             />
-          </div>
-
-          <fieldset className="field" aria-describedby={err.bhk ? ids("bhk-err") : undefined}>
-            <legend>{F.bhk.label}</legend>
-            <div className="chips">
-              {BHK_OPTIONS.map((o, i) => (
-                <label key={o} className="chip">
-                  <input
-                    id={ids(`bhk-${i}`)}
-                    type="radio"
-                    name={ids("bhk")}
-                    value={o}
-                    checked={f.bhk === o}
-                    onChange={() => set("bhk", o)}
-                  />
-                  <span>{o}</span>
-                </label>
-              ))}
-            </div>
-            {errOf("bhk")}
-          </fieldset>
-
-          <div className="field">
-            <label htmlFor={ids("budget")}>{F.budget.label}</label>
-            <div className={`phone-input${err.budget ? " is-invalid" : ""}`}>
-              <span className="prefix" aria-hidden="true">
-                ₹
-              </span>
-              <input
-                id={ids("budget")}
-                type="text"
-                inputMode="numeric"
-                placeholder={F.budget.placeholder}
-                value={groupINR(f.budget)}
-                onChange={(e) => set("budget", e.target.value.replace(/\D/g, "").slice(0, 6))}
-                onBlur={() => f.budget && check("budget")}
-                aria-invalid={!!err.budget}
-                aria-describedby={err.budget ? ids("budget-err") : ids("budget-suffix")}
-              />
-              <span className="suffix" id={ids("budget-suffix")}>
-                {F.budget.suffix}
-              </span>
-            </div>
-            {errOf("budget")}
           </div>
 
           <div className="field">

@@ -78,6 +78,10 @@ export default function LeadDrawer({
               </dd>
             </div>
             <div>
+              <dt>Home type</dt>
+              <dd>{lead.homeType || "—"}</dd>
+            </div>
+            <div>
               <dt>House free</dt>
               <dd>{lead.availability || "—"}</dd>
             </div>

@@ -18,6 +18,8 @@ type Tenant = {
   budget: number;
   moveIn: string;
   waConsent: boolean;
+  utm?: Record<string, string>;
+  fbclid?: string | null;
   status: Status;
 };
 
@@ -29,6 +31,9 @@ const STATUSES: { value: Status; label: string }[] = [
 ];
 const BHKS = ["All", "1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK"] as const;
 
+/** Where the tenant came from: ad campaign (utm) and/or a Facebook ad click. */
+const sourceText = (r: { utm?: Record<string, string>; fbclid?: string | null }) =>
+  [r.utm?.utm_source, r.utm?.utm_campaign, r.fbclid ? "Facebook ad" : ""].filter(Boolean).join(" · ");
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 /** Range the tenant picked; older rows (before ranges) show their typed amount. */
 const budgetText = (r: { budgetRange: string | null; budget: number }) => r.budgetRange ?? inr(r.budget);
@@ -94,10 +99,10 @@ export default function Tenants() {
   };
 
   const exportCsv = () => {
-    const head = ["Received", "Name", "Phone", "Town", "Area", "Looking for", "Bedrooms", "Budget", "Move-in", "WhatsApp OK", "Status"];
+    const head = ["Received", "Name", "Phone", "Town", "Area", "Looking for", "Bedrooms", "Budget", "Move-in", "WhatsApp OK", "Status", "Source"];
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = visible.map((r) =>
-      [r.updatedAt.slice(0, 10), r.name, `+91${r.phone}`, r.town, r.area ?? "", r.homeType ?? "", r.bhk, budgetText(r), r.moveIn, r.waConsent ? "yes" : "no", r.status].map(esc).join(","),
+      [r.updatedAt.slice(0, 10), r.name, `+91${r.phone}`, r.town, r.area ?? "", r.homeType ?? "", r.bhk, budgetText(r), r.moveIn, r.waConsent ? "yes" : "no", r.status, sourceText(r)].map(esc).join(","),
     );
     const blob = new Blob([[head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
@@ -183,15 +188,20 @@ export default function Tenants() {
             <tbody>
               {visible.map((r) => (
                 <tr key={r.token}>
-                  <td className="muted">{day(r.updatedAt)}</td>
+                  <td className="muted">
+                    {day(r.updatedAt)}
+                    {sourceText(r) && <div className="tSource">{sourceText(r)}</div>}
+                  </td>
                   <td>
                     <strong>{r.name}</strong>
                     <div className="tContact">
                       <a href={`tel:+91${r.phone}`}>+91 {r.phone}</a>
-                      {r.waConsent && (
+                      {r.waConsent ? (
                         <a href={`https://wa.me/91${r.phone}`} target="_blank" rel="noopener noreferrer">
-                          WhatsApp
+                          WhatsApp ✓
                         </a>
+                      ) : (
+                        <span className="muted">No WhatsApp updates</span>
                       )}
                     </div>
                   </td>

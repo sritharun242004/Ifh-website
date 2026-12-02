@@ -143,7 +143,7 @@ export default function LeadDrawer({
             ) : (
               <p className="muted" style={{ margin: 0, fontSize: 13 }}>
                 {lead.photoCount > 0
-                  ? `Owner selected ${lead.photoCount} photo${lead.photoCount === 1 ? "" : "s"} (uploads not stored yet).`
+                  ? `Owner selected ${lead.photoCount} photo${lead.photoCount === 1 ? "" : "s"} (sent before photo saving was switched on, 2 Dec 2026).`
                   : "No photos."}
               </p>
             )}

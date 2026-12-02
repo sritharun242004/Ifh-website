@@ -28,6 +28,7 @@ export type TenantRow = {
   waConsent: boolean;
   status: TenantStatus;
   utm: Record<string, string>;
+  fbclid?: string | null;
 };
 
 function db() {
@@ -94,6 +95,7 @@ export async function saveTenantRequirement(d: TenantReq, t: Tracking): Promise<
       waConsent: d.waConsent,
       status: prev?.status ?? "new",
       utm: t.utm,
+      fbclid: t.fbclid,
     });
     return { updated: !!prev };
   }
@@ -124,7 +126,7 @@ export async function listTenants(): Promise<TenantRow[]> {
   await ensureTable(sql);
   const rows = (await sql.query(
     `SELECT token, created_at, updated_at, name, phone, town, area, bhk, budget, home_type, budget_range,
-            to_char(move_in, 'YYYY-MM-DD') AS move_in, wa_consent, status, utm
+            to_char(move_in, 'YYYY-MM-DD') AS move_in, wa_consent, status, utm, fbclid
        FROM ${TABLE} ORDER BY updated_at DESC LIMIT 2000`,
   )) as Record<string, unknown>[];
   return rows.map((r) => ({
@@ -143,6 +145,7 @@ export async function listTenants(): Promise<TenantRow[]> {
     waConsent: Boolean(r.wa_consent),
     status: (TENANT_STATUSES as readonly string[]).includes(String(r.status)) ? (r.status as TenantStatus) : "new",
     utm: (r.utm as Record<string, string>) ?? {},
+    fbclid: (r.fbclid as string | null) ?? null,
   }));
 }
 

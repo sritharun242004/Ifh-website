@@ -2147,3 +2147,32 @@ a {
   .privacy .wheel-num { font-size: 15px; }
   .privacy .wheel-tick.is-active .wheel-num { font-size: clamp(34px, 10vw, 44px); }
 }
+
+/* Desktop "Unga veedu": two columns — heading, step dial, step text and trust line on the left;
+   a big phone with the real app screen on the right (the screens are the point). */
+@media (min-width: 1024px) {
+  .privacy-sticky {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) auto;
+    grid-template-areas:
+      "h     phone"
+      "dial  phone"
+      "step  phone"
+      "trust phone";
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    justify-content: center;
+    column-gap: clamp(48px, 7vw, 120px);
+    row-gap: 0;
+  }
+  .privacy-row { display: contents; }
+  .privacy .h2 { grid-area: h; max-width: none; }
+  .privacy .wheel { grid-area: dial; margin-top: 12px; }
+  .privacy-step { grid-area: step; max-width: none; margin-top: 4px; }
+  .privacy-trust { grid-area: trust; max-width: none; margin-top: 10px; }
+  .privacy .app-phone {
+    grid-area: phone;
+    align-self: center;
+    --ph: min(calc(100svh - var(--topbar-h) - 150px), 660px);
+  }
+}

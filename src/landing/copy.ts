@@ -51,15 +51,47 @@ export const copy = {
     payoff: "Unga rent. Full-ah ungalukku.",
   },
 
+  /** Section 2: what owners get — tenants see the listing (contact hidden), owners see the interest. */
   privacy: {
-    titleLines: ["Unga veedu.", "Unga rules."],
+    titleLines: ["Your Property.", "Your Control."],
+    sub: "List your property. Reach potential tenants. Connect directly without brokerage.",
     steps: [
-      "Photos upload pannunga",
-      "Neenga choose panra photos mattum show aagum",
-      "Phone number & location hidden",
-      "Verified tenants mattum paakalaam",
+      {
+        tab: "How tenants see it",
+        title: "Let tenants discover your property.",
+        body: "Showcase your rental house or office space with photos, videos, rental details and availability.",
+        note: "Your contact details and exact address remain private until an authorised unlock.",
+      },
+      {
+        tab: "Who's interested",
+        title: "Know who's interested in your property.",
+        body: "Receive notifications when tenants show interest in your listed property.",
+        note: "Stay informed. Manage enquiries. Connect directly.",
+      },
     ],
-    trust: "KYC verified tenants only.",
+    listing: {
+      badge: "Available · Sample listing",
+      title: "2 BHK Independent House",
+      place: "Tenkasi",
+      price: "₹12,000",
+      per: "/month",
+      facts: ["2 BHK · 1,120 sq.ft.", "Car parking · Semi-furnished"],
+      hidden: "Owner contact hidden",
+      cta: "Contact Owner",
+    },
+    alerts: {
+      heading: "Notifications",
+      title: "New tenant interest!",
+      text: "Priya is interested in your 2 BHK house in Tenkasi.",
+      meta: ["Family · 4 members", "Budget: ₹10,000–₹15,000", "Move in: Within 15 days"],
+      phone: "******3452",
+      cta: "View Enquiry",
+      activity: "Your property activity",
+      stats: [
+        { n: "128", label: "Views" },
+        { n: "14", label: "Interested" },
+      ],
+    },
   },
 
   form: {

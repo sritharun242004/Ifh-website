@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CurvedDial } from "@/components/CurvedDial";
 import { copy } from "@/landing/copy";
-import { AppScreens } from "./AppScreens";
+import { PropertyScreens } from "./PropertyScreens";
 import { RevealLines } from "./RevealLines";
 
-const STEPS = copy.privacy.steps;
+const P = copy.privacy;
+const STEPS = P.steps;
 
 /**
- * Section 3: the reused curved dial, driven by scroll progress through the section.
- * The inner panel uses native position: sticky, so scrolling is never hijacked;
- * the section is simply taller than one screen and the step follows the scroll position.
+ * Section 2, "Your Property. Your Control.": two steps (how tenants see the listing, and how the
+ * owner hears about interest), driven by scroll progress through the section. The inner panel
+ * uses native position: sticky, so scrolling is never hijacked; the section is simply taller than
+ * one screen and the step follows the scroll position. The tabs jump to a step.
  */
 export function PrivacySection() {
   const section = useRef<HTMLElement>(null);
@@ -41,7 +42,7 @@ export function PrivacySection() {
     };
   }, []);
 
-  // Tapping a number scrolls to that step's part of the section.
+  // Tapping a tab scrolls to that step's part of the section.
   const goTo = (i: number) => {
     const el = section.current;
     if (!el) return;
@@ -51,19 +52,38 @@ export function PrivacySection() {
     scrollTo({ top: top + ((i + 0.5) / STEPS.length) * range, behavior: smooth ? "smooth" : "auto" });
   };
 
+  const s = STEPS[step];
   return (
     <section ref={section} className="privacy" aria-labelledby="privacy-h">
       <div className="privacy-sticky">
-        <RevealLines id="privacy-h" className="h2" lines={copy.privacy.titleLines} />
-        <div className="privacy-row">
-          <CurvedDial className="dial" steps={STEPS} tick={step} radius={210} stepDeg={19} onSelect={(i) => goTo(i)} />
-          <AppScreens step={step} />
+        <div className="pc-head">
+          <RevealLines id="privacy-h" className="h2" lines={P.titleLines} />
+          <p className="pc-sub">{P.sub}</p>
         </div>
-        {/* The active step's sentence, full width (the dial's own text is hidden on this page). */}
-        <p className="privacy-step" key={step} aria-hidden="true">
-          {STEPS[step]}
-        </p>
-        <p className="privacy-trust">{copy.privacy.trust}</p>
+
+        <div className="pc-tabs" role="tablist" aria-label={P.titleLines.join(" ")}>
+          {STEPS.map((t, i) => (
+            <button
+              key={t.tab}
+              type="button"
+              role="tab"
+              aria-selected={i === step}
+              className="pc-tab"
+              onClick={() => goTo(i)}
+            >
+              <span className="pc-tab-n">{String(i + 1).padStart(2, "0")}</span>
+              {t.tab}
+            </button>
+          ))}
+        </div>
+
+        <div className="pc-text" key={step}>
+          <p className="pc-title">{s.title}</p>
+          <p className="pc-body">{s.body}</p>
+          <p className="pc-note">{s.note}</p>
+        </div>
+
+        <PropertyScreens step={step} />
       </div>
     </section>
   );

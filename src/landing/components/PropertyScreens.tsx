@@ -117,26 +117,20 @@ function PhoneStack({ step, label, kind }: { step: number; label: string; kind: 
   );
 }
 
-/** Tenant view + owner view for the active category, each with its label and caption. */
-export function PropertyScreens({ step }: { step: number }) {
-  const c = P.categories[step];
+/**
+ * Tenant view + owner view for the active category. Desktop shows both side by side; phones show
+ * one at a time (`view`), so each phone is big enough to read.
+ */
+export function PropertyScreens({ step, view }: { step: number; view: 0 | 1 }) {
   return (
-    <div className="pc-previews">
-      <figure className="pc-preview">
+    <div className="pc-previews" data-view={view}>
+      <figure className="pc-preview pc-preview-tenant">
         <p className="pc-preview-label">{P.tenantLabel}</p>
         <PhoneStack step={step} label={P.tenantLabel} kind="tenant" />
-        <figcaption key={`t${step}`} className="pc-caption">
-          <strong>{c.tenant.title}</strong>
-          <span>{c.tenant.body}</span>
-        </figcaption>
       </figure>
-      <figure className="pc-preview">
+      <figure className="pc-preview pc-preview-owner">
         <p className="pc-preview-label">{P.ownerLabel}</p>
         <PhoneStack step={step} label={P.ownerLabel} kind="owner" />
-        <figcaption key={`o${step}`} className="pc-caption">
-          <strong>{c.owner.title}</strong>
-          <span>{c.owner.body}</span>
-        </figcaption>
       </figure>
     </div>
   );

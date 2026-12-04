@@ -19,6 +19,9 @@ export function PrivacySection() {
   const { setMode } = useMode();
   const section = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
+  // Phones show one view at a time: each category is two scroll stops (tenant view, then owner view).
+  const [view, setView] = useState<0 | 1>(0);
+  const stops = () => (matchMedia("(max-width: 1023px)").matches ? 2 : 1);
 
   useEffect(() => {
     const el = section.current;
@@ -29,7 +32,10 @@ export function PrivacySection() {
       const r = el.getBoundingClientRect();
       const range = r.height - innerHeight;
       const p = range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0;
-      setStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length)));
+      const per = stops();
+      const idx = Math.min(STEPS.length * per - 1, Math.floor(p * STEPS.length * per));
+      setStep(Math.floor(idx / per));
+      setView(per === 2 ? ((idx % 2) as 0 | 1) : 0);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -54,13 +60,15 @@ export function PrivacySection() {
   }, [step]);
 
   // Tapping a tab scrolls to that step's part of the section.
-  const goTo = (i: number) => {
+  const goTo = (i: number, v: 0 | 1 = 0) => {
     const el = section.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + scrollY;
     const range = el.offsetHeight - innerHeight;
+    const per = stops();
+    const idx = i * per + (per === 2 ? v : 0);
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scrollTo({ top: top + ((i + 0.5) / STEPS.length) * range, behavior: smooth ? "smooth" : "auto" });
+    scrollTo({ top: top + ((idx + 0.5) / (STEPS.length * per)) * range, behavior: smooth ? "smooth" : "auto" });
   };
 
   // The two calls to action open the matching form (owner or tenant) further down the page.
@@ -96,7 +104,23 @@ export function PrivacySection() {
           ))}
         </div>
 
-        <PropertyScreens step={step} />
+        {/* Phones only: which of the two views is showing; tap to flip. */}
+        <div className="pc-views" role="tablist" aria-label="Preview">
+          {[P.tenantLabel, P.ownerLabel].map((l, i) => (
+            <button
+              key={l}
+              type="button"
+              role="tab"
+              aria-selected={view === i}
+              className="pc-view"
+              onClick={() => goTo(step, i as 0 | 1)}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+
+        <PropertyScreens step={step} view={view} />
 
         <div className="pc-foot">
           <p className="pc-count" aria-hidden="true">

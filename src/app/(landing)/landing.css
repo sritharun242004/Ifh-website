@@ -2330,21 +2330,49 @@ a {
 .ps-masked { display: flex; align-items: center; gap: 0.4em; margin: 0.8em 0 0.2em; font-family: var(--num); font-weight: 800; letter-spacing: 0.06em; color: var(--pine); }
 .ps-new .ps-btn { margin-top: 0.6em; }
 
-/* phones: pills row, the two phones side by side, short captions */
+/* phones: pills row, a Tenants/Owner switch, then ONE big phone at a time */
+.pc-views { display: none; }
 @media (max-width: 1023px) {
+  .privacy { height: 520svh; } /* 8 scroll stops: 4 categories x (tenant view, owner view) */
   .privacy-sticky { justify-content: flex-start; padding-top: clamp(10px, 2svh, 20px); }
   .privacy .h2 { font-size: clamp(24px, 7vw, 34px); }
   .pc-sub { display: none; }
-  .pc-previews .app-phone { --ph: min(calc((100vw - 2 * var(--gutter) - 12px)), 44svh); }
-  .pc-preview-label { min-height: 2.6em; display: grid; align-items: end; } /* both phones start level */
-  .pc-caption strong { font-size: 13.5px; }
-  .pc-caption span { font-size: 12px; }
+  .pc-views {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 300px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--pine-tint);
+  }
+  .pc-view {
+    min-height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pine);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+  }
+  .pc-view[aria-selected="true"] { background: var(--white); box-shadow: 0 1px 4px rgba(14, 50, 42, 0.18); }
+  .pc-previews { display: grid; grid-template-columns: 1fr; justify-items: center; }
+  .pc-preview { grid-area: 1 / 1; transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); }
+  .pc-previews[data-view="0"] .pc-preview-owner,
+  .pc-previews[data-view="1"] .pc-preview-tenant { opacity: 0; transform: translateX(16px) scale(0.98); pointer-events: none; }
+  .pc-preview-label { display: none; }
+  .privacy .app-phone { --ph: min(calc(100svh - 350px), 500px); } /* as big as the screen allows */
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .pc-preview { transition: none; }
 }
 /* desktop: heading + categories + CTAs on the left; the two phones with captions on the right */
 @media (min-width: 1024px) {
   .privacy-sticky {
     display: grid;
-    grid-template-columns: minmax(0, 460px) auto;
+    grid-template-columns: minmax(0, 540px) auto;
     grid-template-areas: ". prev" "head prev" "cats prev" "foot prev" ". prev";
     grid-template-rows: 1fr auto auto auto 1fr;
     align-content: center;
@@ -2353,14 +2381,13 @@ a {
     row-gap: 22px;
   }
   .pc-head { grid-area: head; max-width: none; }
-  .privacy .h2 { font-size: clamp(34px, 2.9vw, 44px); }
+  .privacy .h2 { font-size: clamp(32px, 2.6vw, 40px); }
   .pc-sub { font-size: 17px; }
   .pc-cats { grid-area: cats; flex-direction: column; gap: 8px; overflow: visible; max-width: 320px; }
   .pc-cat { justify-content: flex-start; min-height: 50px; padding: 0 18px; font-size: 15.5px; border-radius: 14px; }
   .pc-cat-n { font-size: 13px; }
   .pc-foot { grid-area: foot; display: block; max-width: none; }
-  .pc-previews { grid-area: prev; grid-template-columns: repeat(2, 260px); gap: 32px; max-width: none; align-self: center; }
-  .privacy .app-phone { --ph: min(calc(100svh - var(--topbar-h) - 290px), 540px); }
-  .pc-caption strong { font-size: 16px; }
-  .pc-caption span { font-size: 14px; }
+  .pc-previews { grid-area: prev; grid-template-columns: repeat(2, auto); gap: 36px; max-width: none; align-self: center; }
+  .privacy .app-phone { --ph: min(calc(100svh - var(--topbar-h) - 200px), 620px); }
+  .pc-preview-label { font-size: 12px; }
 }

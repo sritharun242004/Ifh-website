@@ -55,8 +55,8 @@ export const copy = {
   privacy: {
     titleLines: ["Find the Right Property.", "Reach the Right Tenant."],
     sub: "From rental homes to business spaces, discover how iFindHouse makes renting simpler through direct connections.",
-    tenantLabel: "How tenants see your property",
-    ownerLabel: "How owners get notified",
+    tenantLabel: "Tenants see",
+    ownerLabel: "You get notified",
     listOwner: "List Your Property",
     postNeed: "Post Your Requirement",
     sampleNote: "Sample property and tenant details, for illustration.",

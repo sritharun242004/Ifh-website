@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { copy } from "@/landing/copy";
 
-const L = copy.privacy.listing;
-const A = copy.privacy.alerts;
+const P = copy.privacy;
+type Cat = (typeof P.categories)[number];
 
 const Pin = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -16,108 +16,128 @@ const Lock = () => (
     <path d="M8 11V8a4 4 0 0 1 8 0v3" />
   </svg>
 );
-const Bell = () => (
+const Play = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z" />
-    <path d="M10 20a2 2 0 0 0 4 0" />
+    <path d="M8 5.5v13l11-6.5z" />
+  </svg>
+);
+const Phone = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
   </svg>
 );
 
-/** Screen 1: the listing as a tenant sees it — details shown, owner contact hidden. */
-function ListingScreen() {
+/** The listing card as a tenant sees it (sample data). */
+function ListingScreen({ c }: { c: Cat }) {
+  const l = c.listing;
   return (
     <div className="ps ps-listing">
+      <p className="ps-app">iFindHouse · Properties</p>
       <div className="ps-photo">
-        <Image src="/landing/home-courtallam.jpg" alt="" fill sizes="(min-width: 1024px) 320px, 60vw" />
+        <Image src={c.photo} alt="" fill sizes="(min-width: 1024px) 280px, 46vw" />
         <span className="ps-badge">
-          <i aria-hidden="true" /> {L.badge}
+          <i aria-hidden="true" /> {l.badge}
         </span>
       </div>
       <div className="ps-body">
-        <p className="ps-title">{L.title}</p>
+        <p className="ps-title">{l.title}</p>
         <p className="ps-place">
-          <Pin /> {L.place}
+          <Pin /> {l.place}
         </p>
         <p className="ps-price">
-          {L.price}
-          <span>{L.per}</span>
+          {l.price}
+          <span>{P.perMonth}</span>
         </p>
         <ul className="ps-facts">
-          {L.facts.map((f) => (
+          {l.facts.map((f) => (
             <li key={f}>{f}</li>
           ))}
         </ul>
-        <div className="ps-hidden">
-          <Lock />
-          <span>
-            <strong>{L.hidden}</strong>
-            <span className="ps-dots">+91 ••••• •••••</span>
+        <div className="ps-actions">
+          <span className="ps-btn ps-btn-ghost">
+            <Play /> {P.videoTour}
           </span>
+          <span className="ps-btn">{P.contact}</span>
         </div>
-        <span className="ps-btn">{L.cta}</span>
+        <p className="ps-protected">
+          <Lock /> {P.protected}
+        </p>
       </div>
     </div>
   );
 }
 
-/** Screen 2: the owner's notifications — a new tenant interest + listing activity. */
-function AlertsScreen() {
+/** The owner's notification for a new tenant interest (sample data). */
+function AlertScreen({ c }: { c: Cat }) {
+  const a = c.alert;
   return (
     <div className="ps ps-alerts">
-      <p className="ps-head">
-        {A.heading}
-        <span className="ps-bell">
-          <Bell />
-          <i aria-hidden="true" />
-        </span>
-      </p>
+      <p className="ps-app">iFindHouse · Owner</p>
       <div className="ps-card ps-new">
         <p className="ps-new-title">
-          <span className="ps-avatar">P</span>
-          {A.title}
+          <span className="ps-avatar">{a.avatar}</span>
+          {P.newInterest}
         </p>
-        <p className="ps-new-text">{A.text}</p>
-        <ul className="ps-meta">
-          {A.meta.map((m) => (
-            <li key={m}>{m}</li>
+        <p className="ps-new-text">{a.text}</p>
+        <dl className="ps-rows">
+          {a.rows.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
           ))}
-          <li className="ps-masked">{A.phone}</li>
-        </ul>
-        <span className="ps-btn">{A.cta}</span>
-      </div>
-      <div className="ps-card ps-activity">
-        <p className="ps-activity-title">{A.activity}</p>
-        <div className="ps-stats">
-          {A.stats.map((s) => (
-            <span key={s.label}>
-              <strong>{s.n}</strong>
-              {s.label}
-            </span>
-          ))}
-        </div>
+        </dl>
+        <p className="ps-masked">
+          <Phone /> {a.phone}
+        </p>
+        <span className="ps-btn">{P.viewEnquiry}</span>
       </div>
     </div>
   );
 }
 
-const ALTS = [
-  "Sample listing as tenants see it: 2 BHK independent house in Tenkasi, ₹12,000 a month, owner contact hidden",
-  "Owner notification: Priya, a family of 4 with a ₹10,000–15,000 budget, is interested in the 2 BHK house; 128 views and 14 interested",
-];
-
-/** Phone showing the screen for the active step (both stay mounted so the switch is a cross-fade). */
-export function PropertyScreens({ step }: { step: number }) {
+/** One phone frame holding all four screens of a kind; the active one cross-fades in. */
+function PhoneStack({ step, label, kind }: { step: number; label: string; kind: "tenant" | "owner" }) {
+  const c = P.categories[step];
+  const alt =
+    kind === "tenant"
+      ? `${label}: ${c.listing.title}, ${c.listing.place}, ${c.listing.price} per month, contact details protected (sample)`
+      : `${label}: ${c.alert.text} (sample)`;
   return (
-    <div className="app-phone" role="img" aria-label={ALTS[step]}>
+    <div className="app-phone" role="img" aria-label={alt}>
       <span className="app-phone-island" aria-hidden="true" />
       <div className="app-phone-screens" aria-hidden="true">
-        <div className={`app-phone-screen ps-wrap${step === 0 ? " is-active" : ""}`}>
-          <ListingScreen />
-        </div>
-        <div className={`app-phone-screen ps-wrap${step === 1 ? " is-active" : ""}`}>
-          <AlertsScreen />
-        </div>
+        {P.categories.map((cat, i) => (
+          <div key={cat.name} className={`app-phone-screen ps-wrap${i === step ? " is-active" : ""}`}>
+            {kind === "tenant" ? <ListingScreen c={cat} /> : <AlertScreen c={cat} />}
+          </div>
+        ))}
       </div>
+    </div>
+  );
+}
+
+/** Tenant view + owner view for the active category, each with its label and caption. */
+export function PropertyScreens({ step }: { step: number }) {
+  const c = P.categories[step];
+  return (
+    <div className="pc-previews">
+      <figure className="pc-preview">
+        <p className="pc-preview-label">{P.tenantLabel}</p>
+        <PhoneStack step={step} label={P.tenantLabel} kind="tenant" />
+        <figcaption key={`t${step}`} className="pc-caption">
+          <strong>{c.tenant.title}</strong>
+          <span>{c.tenant.body}</span>
+        </figcaption>
+      </figure>
+      <figure className="pc-preview">
+        <p className="pc-preview-label">{P.ownerLabel}</p>
+        <PhoneStack step={step} label={P.ownerLabel} kind="owner" />
+        <figcaption key={`o${step}`} className="pc-caption">
+          <strong>{c.owner.title}</strong>
+          <span>{c.owner.body}</span>
+        </figcaption>
+      </figure>
     </div>
   );
 }

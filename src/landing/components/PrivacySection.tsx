@@ -4,17 +4,19 @@ import { useEffect, useRef, useState } from "react";
 import { copy } from "@/landing/copy";
 import { PropertyScreens } from "./PropertyScreens";
 import { RevealLines } from "./RevealLines";
+import { useMode } from "./ModeProvider";
 
 const P = copy.privacy;
-const STEPS = P.steps;
+const STEPS = P.categories;
 
 /**
- * Section 2, "Your Property. Your Control.": two steps (how tenants see the listing, and how the
- * owner hears about interest), driven by scroll progress through the section. The inner panel
- * uses native position: sticky, so scrolling is never hijacked; the section is simply taller than
- * one screen and the step follows the scroll position. The tabs jump to a step.
+ * Section 2, "Find the Right Property. Reach the Right Tenant.": four kinds of rental (house,
+ * office, shop, shared). For each, a phone shows the listing as tenants see it and another the
+ * owner's interest notification. The category follows scroll progress through the section
+ * (native position: sticky, never hijacked); tapping a category jumps to it.
  */
 export function PrivacySection() {
+  const { setMode } = useMode();
   const section = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
 
@@ -42,6 +44,15 @@ export function PrivacySection() {
     };
   }, []);
 
+  // Phones: keep the active category pill in view inside its sideways row.
+  const cats = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = cats.current;
+    const pill = row?.children[step] as HTMLElement | undefined;
+    if (!row || !pill || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: pill.offsetLeft - row.clientWidth / 2 + pill.offsetWidth / 2, behavior: "smooth" });
+  }, [step]);
+
   // Tapping a tab scrolls to that step's part of the section.
   const goTo = (i: number) => {
     const el = section.current;
@@ -52,7 +63,15 @@ export function PrivacySection() {
     scrollTo({ top: top + ((i + 0.5) / STEPS.length) * range, behavior: smooth ? "smooth" : "auto" });
   };
 
-  const s = STEPS[step];
+  // The two calls to action open the matching form (owner or tenant) further down the page.
+  const openForm = (mode: "owner" | "tenant") => {
+    setMode(mode);
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() =>
+      document.getElementById(mode === "owner" ? "lock" : "need")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" }),
+    );
+  };
+
   return (
     <section ref={section} className="privacy" aria-labelledby="privacy-h">
       <div className="privacy-sticky">
@@ -61,29 +80,38 @@ export function PrivacySection() {
           <p className="pc-sub">{P.sub}</p>
         </div>
 
-        <div className="pc-tabs" role="tablist" aria-label={P.titleLines.join(" ")}>
-          {STEPS.map((t, i) => (
+        <div ref={cats} className="pc-cats" role="tablist" aria-label="Property categories">
+          {STEPS.map((c, i) => (
             <button
-              key={t.tab}
+              key={c.name}
               type="button"
               role="tab"
               aria-selected={i === step}
-              className="pc-tab"
+              className="pc-cat"
               onClick={() => goTo(i)}
             >
-              <span className="pc-tab-n">{String(i + 1).padStart(2, "0")}</span>
-              {t.tab}
+              <span className="pc-cat-n">{String(i + 1).padStart(2, "0")}</span>
+              {c.name}
             </button>
           ))}
         </div>
 
-        <div className="pc-text" key={step}>
-          <p className="pc-title">{s.title}</p>
-          <p className="pc-body">{s.body}</p>
-          <p className="pc-note">{s.note}</p>
-        </div>
-
         <PropertyScreens step={step} />
+
+        <div className="pc-foot">
+          <p className="pc-count" aria-hidden="true">
+            {step + 1}/{STEPS.length}
+          </p>
+          <div className="pc-ctas">
+            <button type="button" className="pc-cta" onClick={() => openForm("owner")}>
+              {P.listOwner}
+            </button>
+            <button type="button" className="pc-cta pc-cta-ghost" onClick={() => openForm("tenant")}>
+              {P.postNeed}
+            </button>
+          </div>
+          <p className="pc-sample">{P.sampleNote}</p>
+        </div>
       </div>
     </section>
   );

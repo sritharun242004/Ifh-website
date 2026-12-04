@@ -34,6 +34,7 @@ export const config = {
   ],
   /** Attribution for the hero photos (required by their CC licences); shown on /photo-credits. */
   photoCredits: [
+    { slot: "cat-shop", title: "Brite Fancy Centre (242842509).jpeg", author: "Francisco Anzola", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://commons.wikimedia.org/wiki/File:Brite_Fancy_Centre_(242842509).jpeg" },
     { slot: "home-upstairs", title: "History-of-Annanagar-Tower-Old-Style-House.jpg", author: "Destination8infinity", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/", source: "https://commons.wikimedia.org/wiki/File:History-of-Annanagar-Tower-Old-Style-House.jpg" },
     { slot: "home-courtallam", title: "Courtallam House - panoramio.jpg", author: "scivilian", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0/", source: "https://commons.wikimedia.org/wiki/File:Courtallam_House_-_panoramio.jpg" },
     { slot: "home-flats", title: "Jain Nakshatra - panoramio.jpg", author: "JayakanthanG", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/", source: "https://commons.wikimedia.org/wiki/File:Jain_Nakshatra_-_panoramio.jpg" },

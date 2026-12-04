@@ -19,6 +19,12 @@ export type Lead = {
   lat: number | null;
   lng: number | null;
   availability: string | null;
+  configuration?: string | null;
+  rentRange?: string | null;
+  availableDate?: string | null;
+  tenantTypes?: string[];
+  propertyCount?: string | null;
+  notes?: string | null;
   photoUrls: string[];
   photoCount: number;
   waConsent: boolean;

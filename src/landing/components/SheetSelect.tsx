@@ -13,6 +13,9 @@ export function SheetSelect<T extends string>({
   value,
   onChange,
   error,
+  placeholder,
+  optional,
+  buttonId,
 }: {
   label: string;
   sheetTitle: string;
@@ -20,6 +23,12 @@ export function SheetSelect<T extends string>({
   value: T | "";
   onChange: (v: T) => void;
   error?: string;
+  /** Shown while nothing is picked (defaults to the sheet title). */
+  placeholder?: string;
+  /** "Optional" tag text next to the label. */
+  optional?: string;
+  /** Id for the button, so a form can focus it on error. */
+  buttonId?: string;
 }) {
   const uid = useId();
   const sheet = useRef<HTMLDialogElement>(null);
@@ -28,18 +37,19 @@ export function SheetSelect<T extends string>({
     <div className="field">
       <span className="label" id={`${uid}-label`}>
         {label}
+        {optional && <span className="optional">{optional}</span>}
       </span>
       <button
         ref={btn}
         type="button"
-        id={`${uid}-btn`}
+        id={buttonId ?? `${uid}-btn`}
         className={`select-btn${value ? "" : " is-empty"}${error ? " is-invalid" : ""}`}
-        aria-labelledby={`${uid}-label ${uid}-btn`}
+        aria-labelledby={`${uid}-label ${buttonId ?? `${uid}-btn`}`}
         aria-haspopup="dialog"
         aria-describedby={error ? `${uid}-err` : undefined}
         onClick={() => sheet.current?.showModal()}
       >
-        <span>{value || sheetTitle}</span>
+        <span>{value || placeholder || sheetTitle}</span>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
           <path d="m6 9 6 6 6-6" />
         </svg>

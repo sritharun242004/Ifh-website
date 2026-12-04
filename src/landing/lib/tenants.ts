@@ -20,11 +20,16 @@ export type TenantRow = {
   phone: string;
   town: string;
   area: string | null;
-  homeType: string | null;
+  homeType: string | null; // older rows (before tenant type)
+  tenantType: string | null;
   bhk: string;
   budgetRange: string | null;
   budget: number;
-  moveIn: string;
+  moveWhen: string | null;
+  moveIn: string | null;
+  occupants: string | null;
+  facilities: string[];
+  notes: string | null;
   waConsent: boolean;
   status: TenantStatus;
   utm: Record<string, string>;
@@ -62,6 +67,14 @@ async function ensureTable(sql: Sql) {
   // Added 2026-12: what the tenant is looking for + the budget range they picked.
   await sql.query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS home_type TEXT`);
   await sql.query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS budget_range TEXT`);
+  // Added 2026-12-04: full rental-requirements step; the exact date is only asked for "Specific date".
+  await sql.query(`ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS tenant_type TEXT,
+    ADD COLUMN IF NOT EXISTS move_when TEXT,
+    ADD COLUMN IF NOT EXISTS occupants TEXT,
+    ADD COLUMN IF NOT EXISTS facilities JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS notes TEXT`);
+  await sql.query(`ALTER TABLE ${TABLE} ALTER COLUMN move_in DROP NOT NULL`);
   ready = true;
 }
 
@@ -87,11 +100,16 @@ export async function saveTenantRequirement(d: TenantReq, t: Tracking): Promise<
       phone: d.phone,
       town: d.town,
       area: d.area || null,
-      homeType: d.homeType || null,
+      homeType: null,
+      tenantType: d.tenantType || null,
       bhk: d.bhk,
       budgetRange: d.budgetRange || null,
       budget: d.budget ?? 0,
-      moveIn: d.moveIn,
+      moveWhen: d.moveWhen || null,
+      moveIn: d.moveIn || null,
+      occupants: d.occupants || null,
+      facilities: d.facilities,
+      notes: d.notes || null,
       waConsent: d.waConsent,
       status: prev?.status ?? "new",
       utm: t.utm,
@@ -101,17 +119,21 @@ export async function saveTenantRequirement(d: TenantReq, t: Tracking): Promise<
   }
   await ensureTable(sql);
   const rows = (await sql.query(
-    `INSERT INTO ${TABLE} (token, name, phone, town, area, bhk, budget, move_in, wa_consent, utm, fbclid, home_type, budget_range)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+    `INSERT INTO ${TABLE} (token, name, phone, town, area, bhk, budget, move_in, wa_consent, utm, fbclid,
+                           budget_range, tenant_type, move_when, occupants, facilities, notes)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::jsonb, $17)
      ON CONFLICT (phone) DO UPDATE SET
        name = EXCLUDED.name, town = EXCLUDED.town, area = EXCLUDED.area, bhk = EXCLUDED.bhk,
        budget = EXCLUDED.budget, move_in = EXCLUDED.move_in, wa_consent = EXCLUDED.wa_consent,
-       home_type = EXCLUDED.home_type, budget_range = EXCLUDED.budget_range,
+       budget_range = EXCLUDED.budget_range, tenant_type = EXCLUDED.tenant_type,
+       move_when = EXCLUDED.move_when, occupants = EXCLUDED.occupants,
+       facilities = EXCLUDED.facilities, notes = EXCLUDED.notes,
        updated_at = now()
      RETURNING (xmax <> 0) AS updated`,
     [
-      randomUUID(), d.name, d.phone, d.town, d.area || null, d.bhk, d.budget ?? 0, d.moveIn, d.waConsent,
-      JSON.stringify(t.utm), t.fbclid, d.homeType || null, d.budgetRange || null,
+      randomUUID(), d.name, d.phone, d.town, d.area || null, d.bhk, d.budget ?? 0, d.moveIn || null, d.waConsent,
+      JSON.stringify(t.utm), t.fbclid, d.budgetRange || null, d.tenantType || null, d.moveWhen || null,
+      d.occupants || null, JSON.stringify(d.facilities), d.notes || null,
     ],
   )) as { updated: boolean }[];
   return { updated: !!rows[0]?.updated };
@@ -126,7 +148,8 @@ export async function listTenants(): Promise<TenantRow[]> {
   await ensureTable(sql);
   const rows = (await sql.query(
     `SELECT token, created_at, updated_at, name, phone, town, area, bhk, budget, home_type, budget_range,
-            to_char(move_in, 'YYYY-MM-DD') AS move_in, wa_consent, status, utm, fbclid
+            to_char(move_in, 'YYYY-MM-DD') AS move_in, wa_consent, status, utm, fbclid,
+            tenant_type, move_when, occupants, facilities, notes
        FROM ${TABLE} ORDER BY updated_at DESC LIMIT 2000`,
   )) as Record<string, unknown>[];
   return rows.map((r) => ({
@@ -138,10 +161,15 @@ export async function listTenants(): Promise<TenantRow[]> {
     town: String(r.town),
     area: (r.area as string | null) ?? null,
     homeType: (r.home_type as string | null) ?? null,
-    bhk: String(r.bhk),
+    tenantType: (r.tenant_type as string | null) ?? null,
+    bhk: String(r.bhk ?? ""),
     budgetRange: (r.budget_range as string | null) ?? null,
     budget: Number(r.budget),
-    moveIn: String(r.move_in),
+    moveWhen: (r.move_when as string | null) ?? null,
+    moveIn: (r.move_in as string | null) ?? null,
+    occupants: (r.occupants as string | null) ?? null,
+    facilities: Array.isArray(r.facilities) ? (r.facilities as string[]) : [],
+    notes: (r.notes as string | null) ?? null,
     waConsent: Boolean(r.wa_consent),
     status: (TENANT_STATUSES as readonly string[]).includes(String(r.status)) ? (r.status as TenantStatus) : "new",
     utm: (r.utm as Record<string, string>) ?? {},

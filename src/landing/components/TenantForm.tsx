@@ -5,10 +5,14 @@ import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
-  BHK_OPTIONS,
-  BUDGET_RANGES,
-  DEFAULT_HOME_TYPE,
-  HOME_TYPES,
+  FACILITIES,
+  isBusinessTenant,
+  LOOKING_FOR,
+  MOVE_WHEN,
+  OCCUPANTS,
+  RENT_LABELS,
+  SPECIFIC_DATE,
+  TENANT_TYPES,
   cleanPhone,
   hasErrors,
   todayIST,
@@ -17,6 +21,7 @@ import {
   type Errors,
   type TenantReq,
 } from "@/landing/lib/validate";
+import { ChoiceChips, DateField, MultiChips, NotesField } from "./FormFields";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
 import { SheetSelect } from "./SheetSelect";
@@ -37,12 +42,13 @@ function readTracking() {
   return { utm, fbclid: q.get("fbclid") };
 }
 
-const ORDER: (keyof TenantReq)[] = ["name", "phone", "town", "homeType", "bhk", "budgetRange", "moveIn"];
-const STEP1: (keyof TenantReq)[] = ["name", "phone", "town"];
+const ORDER: (keyof TenantReq)[] = ["name", "phone", "town", "area", "tenantType", "bhk", "budgetRange", "moveWhen", "moveIn"];
+const STEP1: (keyof TenantReq)[] = ["name", "phone", "town", "area"];
 
 /**
- * Tenant mode: house requirement in two steps, like the owner form — 1) name, phone, town;
- * 2) home type, bedrooms (not for offices), budget range, area, move-in. Step 1 is checked on the device; one save at the end.
+ * Tenant mode: requirement in two steps, like the owner form — 1) name, phone, town, area;
+ * 2) tenant type, looking for (not for office/shop), budget, move-in, occupants, nearby
+ * facilities, notes. Step 1 is checked on the device; one save at the end.
  */
 export function TenantForm() {
   const uid = useId();
@@ -52,10 +58,14 @@ export function TenantForm() {
     phone: "",
     town: "",
     area: "",
-    homeType: DEFAULT_HOME_TYPE,
+    tenantType: "",
     bhk: "",
     budgetRange: "",
+    moveWhen: "",
     moveIn: "",
+    occupants: "",
+    facilities: [],
+    notes: "",
     waConsent: true,
   });
   const [err, setErr] = useState<Errors<TenantReq>>({});
@@ -95,14 +105,14 @@ export function TenantForm() {
     if (!first) return;
     if (STEP1.includes(first)) setStep(1);
     requestAnimationFrame(() =>
-      document.getElementById(ids(first === "bhk" ? "bhk-0" : first === "budgetRange" ? "budget-0" : first))?.focus(),
+      document.getElementById(ids(first))?.focus(),
     );
   };
 
   const onNext = (e: React.FormEvent) => {
     e.preventDefault();
-    const { errors } = validateStep1({ name: f.name, phone: f.phone, town: f.town });
-    setErr((p) => ({ ...p, name: errors.name, phone: errors.phone, town: errors.town }));
+    const { errors } = validateStep1({ name: f.name, phone: f.phone, town: f.town, area: f.area });
+    setErr((p) => ({ ...p, name: errors.name, phone: errors.phone, town: errors.town, area: errors.area }));
     if (hasErrors(errors)) return focusFirst(errors);
     trackCustom("TenantStep1Complete", { town: f.town });
     setStep(2);
@@ -174,7 +184,7 @@ export function TenantForm() {
         <span className={step === 2 ? "is-on" : ""} />
       </div>
       <p className="step-label" ref={stepHeading} tabIndex={-1}>
-        {S.stepOf(step)}
+        {S.stepOf(step)} · {step === 1 ? F.step1Title : F.step2Title}
       </p>
 
       {step === 1 ? (
@@ -282,67 +292,9 @@ export function TenantForm() {
             </div>
           </dialog>
 
-          <button className="btn-primary" type="submit">
-            {S.next}
-            <ArrowRight />
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={onSubmit} noValidate>
-          <SheetSelect
-            label={F.homeType.label}
-            sheetTitle={F.homeType.sheetTitle}
-            options={HOME_TYPES}
-            value={f.homeType}
-            onChange={(v) => set("homeType", v)}
-            error={err.homeType}
-          />
-
-          {f.homeType !== "Office space" && (
-            <fieldset className="field" aria-describedby={err.bhk ? ids("bhk-err") : undefined}>
-              <legend>{F.bhk.label}</legend>
-              <div className="chips">
-                {BHK_OPTIONS.map((o, i) => (
-                  <label key={o} className="chip">
-                    <input
-                      id={ids(`bhk-${i}`)}
-                      type="radio"
-                      name={ids("bhk")}
-                      value={o}
-                      checked={f.bhk === o}
-                      onChange={() => set("bhk", o)}
-                    />
-                    <span>{o}</span>
-                  </label>
-                ))}
-              </div>
-              {errOf("bhk")}
-            </fieldset>
-          )}
-
-          <fieldset className="field" aria-describedby={err.budgetRange ? ids("budgetRange-err") : undefined}>
-            <legend>{F.budget.label}</legend>
-            <div className="chips chips-wide">
-              {BUDGET_RANGES.map((r, i) => (
-                <label key={r.label} className="chip">
-                  <input
-                    id={ids(`budget-${i}`)}
-                    type="radio"
-                    name={ids("budget")}
-                    value={r.label}
-                    checked={f.budgetRange === r.label}
-                    onChange={() => set("budgetRange", r.label)}
-                  />
-                  <span>{r.label}</span>
-                </label>
-              ))}
-            </div>
-            {errOf("budgetRange")}
-          </fieldset>
-
           <div className="field">
             <label htmlFor={ids("area")}>
-              {F.area.label} <span className="optional">{F.area.optional}</span>
+              {F.area.label}
             </label>
             <input
               id={ids("area")}
@@ -352,24 +304,98 @@ export function TenantForm() {
               value={f.area}
               maxLength={120}
               onChange={(e) => set("area", e.target.value)}
+              onBlur={() => f.area && check("area")}
+              aria-invalid={!!err.area}
+              aria-describedby={err.area ? ids("area-err") : undefined}
             />
+            {errOf("area")}
           </div>
 
-          <div className="field">
-            <label htmlFor={ids("moveIn")}>{F.moveIn.label}</label>
-            <input
-              id={ids("moveIn")}
-              type="date"
-              className={`date-input${f.moveIn ? "" : " is-empty"}`}
-              min={today || undefined}
-              value={f.moveIn}
-              onChange={(e) => set("moveIn", e.target.value)}
-              onBlur={() => f.moveIn && check("moveIn")}
-              aria-invalid={!!err.moveIn}
-              aria-describedby={err.moveIn ? ids("moveIn-err") : undefined}
+          <button className="btn-primary" type="submit">
+            {S.next}
+            <ArrowRight />
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={onSubmit} noValidate>
+          <ChoiceChips
+            label={F.tenantType.label}
+            options={TENANT_TYPES}
+            value={f.tenantType}
+            onChange={(v) => set("tenantType", v)}
+            error={err.tenantType}
+            firstId={ids("tenantType")}
+            wide
+          />
+
+          {!isBusinessTenant(f.tenantType) && (
+            <ChoiceChips
+              label={F.bhk.label}
+              options={LOOKING_FOR}
+              value={f.bhk}
+              onChange={(v) => set("bhk", v)}
+              error={err.bhk}
+              firstId={ids("bhk")}
             />
-            {errOf("moveIn")}
-          </div>
+          )}
+
+          <SheetSelect
+            label={F.budget.label}
+            sheetTitle={F.budget.sheetTitle}
+            placeholder={F.budget.placeholder}
+            options={RENT_LABELS}
+            value={f.budgetRange}
+            onChange={(v) => set("budgetRange", v)}
+            error={err.budgetRange}
+            buttonId={ids("budgetRange")}
+          />
+
+          <ChoiceChips
+            label={F.moveWhen.label}
+            options={MOVE_WHEN}
+            value={f.moveWhen}
+            onChange={(v) => set("moveWhen", v)}
+            error={err.moveWhen}
+            firstId={ids("moveWhen")}
+            wide
+          />
+          {f.moveWhen === SPECIFIC_DATE && (
+            <DateField
+              id={ids("moveIn")}
+              label={F.moveIn.label}
+              min={today}
+              value={f.moveIn}
+              onChange={(v) => set("moveIn", v)}
+              error={err.moveIn}
+            />
+          )}
+
+          <SheetSelect
+            label={F.occupants.label}
+            sheetTitle={F.occupants.sheetTitle}
+            placeholder={F.occupants.placeholder}
+            options={OCCUPANTS}
+            value={f.occupants as (typeof OCCUPANTS)[number] | ""}
+            onChange={(v) => set("occupants", v)}
+            optional={F.optional}
+          />
+
+          <MultiChips
+            label={F.facilities.label}
+            hint={F.facilities.hint}
+            options={FACILITIES}
+            value={f.facilities}
+            onChange={(v) => set("facilities", v)}
+            optional={F.optional}
+          />
+
+          <NotesField
+            label={F.notes.label}
+            placeholder={F.notes.placeholder}
+            value={f.notes}
+            onChange={(v) => set("notes", v)}
+            optional={F.optional}
+          />
 
           <label className="consent">
             <input

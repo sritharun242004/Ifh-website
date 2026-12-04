@@ -58,7 +58,8 @@ const CardBody = memo(function CardBody({ lead }: { lead: Lead }) {
       <div className="leadMeta">
         <span className="ell">
           <MapPin size={12} />
-          {lead.homeType ? `${lead.homeType} · ` : ""}
+          {[lead.homeType, lead.configuration, lead.rentRange].filter(Boolean).join(" · ")}
+          {lead.homeType ? " · " : ""}
           {lead.town}
           {lead.locationText ? ` · ${lead.locationText}` : ""}
         </span>
@@ -68,7 +69,7 @@ const CardBody = memo(function CardBody({ lead }: { lead: Lead }) {
           {lead.availability && (
             <span>
               <CalendarDays size={12} />
-              {lead.availability}
+              {lead.availability === "Specific date" && lead.availableDate ? `From ${lead.availableDate}` : lead.availability}
             </span>
           )}
           {lead.photoCount > 0 && (

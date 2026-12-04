@@ -12,11 +12,16 @@ type Tenant = {
   phone: string;
   town: string;
   area: string | null;
-  homeType: string | null;
+  homeType: string | null; // older rows
+  tenantType: string | null;
   bhk: string;
   budgetRange: string | null;
   budget: number;
-  moveIn: string;
+  moveWhen: string | null;
+  moveIn: string | null;
+  occupants: string | null;
+  facilities: string[];
+  notes: string | null;
   waConsent: boolean;
   utm?: Record<string, string>;
   fbclid?: string | null;
@@ -29,7 +34,7 @@ const STATUSES: { value: Status; label: string }[] = [
   { value: "matched", label: "Matched" },
   { value: "closed", label: "Closed" },
 ];
-const BHKS = ["All", "1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK"] as const;
+const BHKS = ["All", "1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK", "Shared accommodation"] as const;
 
 /** Where the tenant came from: ad campaign (utm) and/or a Facebook ad click. */
 const sourceText = (r: { utm?: Record<string, string>; fbclid?: string | null }) =>
@@ -39,6 +44,11 @@ const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const budgetText = (r: { budgetRange: string | null; budget: number }) => r.budgetRange ?? inr(r.budget);
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const moveDay = (ymd: string) => new Date(`${ymd}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+/** "Within 15 days", or the exact date when they picked one (older rows: just the date). */
+const moveText = (r: { moveWhen: string | null; moveIn: string | null }) =>
+  r.moveWhen && r.moveWhen !== "Specific date" ? r.moveWhen : r.moveIn ? moveDay(r.moveIn) : "—";
+/** Tenant type (older rows: the home type they picked). */
+const whoText = (r: { tenantType: string | null; homeType: string | null }) => r.tenantType ?? r.homeType ?? "—";
 
 /** Tenant requirements from the landing page's tenant mode. Counts live here only (not public). */
 export default function Tenants() {
@@ -99,10 +109,10 @@ export default function Tenants() {
   };
 
   const exportCsv = () => {
-    const head = ["Received", "Name", "Phone", "Town", "Area", "Looking for", "Bedrooms", "Budget", "Move-in", "WhatsApp OK", "Status", "Source"];
+    const head = ["Received", "Name", "Phone", "Town", "Area", "Tenant type", "Looking for", "Budget", "Move-in", "Occupants", "Nearby facilities", "Other requirements", "WhatsApp OK", "Status", "Source"];
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
     const lines = visible.map((r) =>
-      [r.updatedAt.slice(0, 10), r.name, `+91${r.phone}`, r.town, r.area ?? "", r.homeType ?? "", r.bhk, budgetText(r), r.moveIn, r.waConsent ? "yes" : "no", r.status, sourceText(r)].map(esc).join(","),
+      [r.updatedAt.slice(0, 10), r.name, `+91${r.phone}`, r.town, r.area ?? "", whoText(r), r.bhk, budgetText(r), moveText(r), r.occupants ?? "", r.facilities.join("; "), r.notes ?? "", r.waConsent ? "yes" : "no", r.status, sourceText(r)].map(esc).join(","),
     );
     const blob = new Blob([[head.map(esc).join(","), ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
@@ -179,9 +189,10 @@ export default function Tenants() {
                 <th>Received</th>
                 <th>Tenant</th>
                 <th>Town / area</th>
-                <th>Looking for</th>
+                <th>Requirement</th>
                 <th>Budget</th>
                 <th>Move-in</th>
+                <th>Details</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -210,11 +221,20 @@ export default function Tenants() {
                     {r.area && <div className="muted">{r.area}</div>}
                   </td>
                   <td>
-                    {r.homeType ?? "House"}
-                    {r.bhk && <div className="muted">{r.bhk}</div>}
+                    {whoText(r)}
+                    {(r.bhk || r.occupants) && (
+                      <div className="muted">
+                        {[r.bhk, r.occupants ? `${r.occupants} occupant${r.occupants === "1" ? "" : "s"}` : ""].filter(Boolean).join(" · ")}
+                      </div>
+                    )}
                   </td>
                   <td className="tNum">{budgetText(r)}</td>
-                  <td>{moveDay(r.moveIn)}</td>
+                  <td>{moveText(r)}</td>
+                  <td className="tDetails">
+                    {r.facilities.length > 0 && <div>Near: {r.facilities.join(", ")}</div>}
+                    {r.notes && <div className="muted">{r.notes}</div>}
+                    {!r.facilities.length && !r.notes && <span className="muted">—</span>}
+                  </td>
                   <td>
                     <select
                       className="input tStatus"

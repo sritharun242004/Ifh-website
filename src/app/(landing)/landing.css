@@ -2176,3 +2176,53 @@ a {
     --ph: min(calc(100svh - var(--topbar-h) - 150px), 660px);
   }
 }
+
+/* ---------- Full owner / tenant forms (2026-12-04) ---------- */
+.field legend .optional,
+.field label .optional,
+.field .label .optional {
+  vertical-align: 1px;
+}
+.field-hint {
+  margin: -2px 0 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+/* Multi-select chips: a small tick appears when chosen (so they read as "pick any"). */
+.chip-multi span {
+  gap: 6px;
+  grid-auto-flow: column;
+}
+.chip-multi input:checked + span::before {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2.4px solid currentColor;
+  border-bottom: 2.4px solid currentColor;
+  transform: translateY(-2px) rotate(-45deg);
+}
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  padding: 14px 16px;
+  border: 1.5px solid #cfd8d5;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--body);
+  resize: vertical;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.field textarea::placeholder { color: #637270; }
+.field textarea:focus {
+  outline: none;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px rgba(20, 69, 59, 0.18);
+}
+/* The date picker under "Specific date" sits tucked under its chips. */
+.field.field-sub {
+  margin-top: -6px;
+  padding-left: 12px;
+  border-left: 3px solid var(--pine-tint);
+}

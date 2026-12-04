@@ -3,6 +3,10 @@ import { useEffect } from "react";
 import { Camera, MapPin, MessageCircle, Phone, X } from "lucide-react";
 import { fmtDate, intl, pretty, STATUSES, statusMeta, type Lead, type StatusId } from "./status";
 
+/** "2026-12-24" -> "24 Dec 2026" */
+const fmtDay = (ymd: string) =>
+  new Date(`${ymd}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
 export default function LeadDrawer({
   lead,
   onClose,
@@ -64,7 +68,7 @@ export default function LeadDrawer({
               <dd>{lead.town}</dd>
             </div>
             <div style={{ gridColumn: "1 / -1" }}>
-              <dt>Location</dt>
+              <dt>Area / locality</dt>
               <dd>
                 {lead.locationText || "—"}
                 {lead.lat != null && lead.lng != null && (
@@ -78,13 +82,39 @@ export default function LeadDrawer({
               </dd>
             </div>
             <div>
-              <dt>Home type</dt>
+              <dt>Property type</dt>
               <dd>{lead.homeType || "—"}</dd>
             </div>
             <div>
-              <dt>House free</dt>
-              <dd>{lead.availability || "—"}</dd>
+              <dt>Configuration</dt>
+              <dd>{lead.configuration || "—"}</dd>
             </div>
+            <div>
+              <dt>Expected rent</dt>
+              <dd>{lead.rentRange || "—"}</dd>
+            </div>
+            <div>
+              <dt>Available from</dt>
+              <dd>
+                {lead.availability === "Specific date" && lead.availableDate
+                  ? fmtDay(lead.availableDate)
+                  : lead.availability || "—"}
+              </dd>
+            </div>
+            <div>
+              <dt>Preferred tenants</dt>
+              <dd>{lead.tenantTypes?.length ? lead.tenantTypes.join(", ") : "—"}</dd>
+            </div>
+            <div>
+              <dt>Properties available</dt>
+              <dd>{lead.propertyCount || "—"}</dd>
+            </div>
+            {lead.notes && (
+              <div style={{ gridColumn: "1 / -1" }}>
+                <dt>Additional information</dt>
+                <dd style={{ whiteSpace: "pre-wrap" }}>{lead.notes}</dd>
+              </div>
+            )}
             <div>
               <dt>WhatsApp updates</dt>
               <dd>{lead.waConsent ? "Yes" : "No"}</dd>

@@ -7,15 +7,22 @@ import { compressImage } from "@/landing/lib/compressImage";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   cleanPhone,
-  DEFAULT_HOME_TYPE,
+  AVAILABLE_FROM,
+  BHK_OPTIONS,
   hasErrors,
-  HOME_TYPES,
+  PREFERRED_TENANTS,
+  PROPERTY_COUNTS,
+  PROPERTY_TYPES,
+  RENT_LABELS,
+  SPECIFIC_DATE,
+  todayIST,
   validateStep1,
   validateStep2,
   type Errors,
   type Step1,
   type Step2,
 } from "@/landing/lib/validate";
+import { ChoiceChips, DateField, MultiChips, NotesField } from "./FormFields";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
 import { SheetSelect } from "./SheetSelect";
@@ -86,16 +93,29 @@ export function OwnerForm() {
   const [formError, setFormError] = useState("");
   const leadId = useRef<string | null>(null);
 
-  const [s1, setS1] = useState<Step1>({ name: "", phone: "", town: "" });
+  const [s1, setS1] = useState<Step1>({ name: "", phone: "", town: "", area: "" });
   const [e1, setE1] = useState<Errors<Step1>>({});
   const [s2, setS2] = useState<Omit<Step2, "photoCount">>({
-    homeType: DEFAULT_HOME_TYPE,
-    locationText: "",
+    propertyType: "",
+    configuration: "",
+    rentRange: "",
+    availability: "",
+    availableDate: "",
+    tenantTypes: [],
+    propertyCount: "",
+    notes: "",
     lat: null,
     lng: null,
-    availability: "",
     waConsent: false,
   });
+  /** Set one step-2 field and clear its error. */
+  const set2 = <K extends keyof typeof s2>(k: K, v: (typeof s2)[K]) => {
+    setS2((p) => ({ ...p, [k]: v }));
+    setE2((e) => ({ ...e, [k]: undefined }));
+  };
+  // Computed on the client so the static page never bakes in a stale date.
+  const [today, setToday] = useState("");
+  useEffect(() => setToday(todayIST()), []);
   const [e2, setE2] = useState<Errors<Step2>>({});
   const [loc, setLoc] = useState<"idle" | "locating" | "added" | "denied">("idle");
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -152,7 +172,6 @@ export function OwnerForm() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setS2((v) => ({ ...v, lat: pos.coords.latitude, lng: pos.coords.longitude }));
-        setE2((v) => ({ ...v, locationText: undefined }));
         setLoc("added");
       },
       () => setLoc("denied"),
@@ -192,8 +211,9 @@ export function OwnerForm() {
     const { data, errors } = validateStep2({ ...s2, photoCount: photos.length });
     setE2(errors);
     if (hasErrors(errors)) {
-      const first = errors.locationText ? ids("locationText") : ids("when-0");
-      document.getElementById(first)?.focus();
+      const order: (keyof Step2)[] = ["propertyType", "configuration", "rentRange", "availability", "availableDate"];
+      const first = order.find((k) => errors[k]);
+      if (first) document.getElementById(ids(first))?.focus();
       return;
     }
     setBusy(true);
@@ -251,7 +271,7 @@ export function OwnerForm() {
         <span className={step === 2 ? "is-on" : ""} />
       </div>
       <p className="step-label" ref={stepHeading} tabIndex={-1}>
-        {F.stepOf(step)}
+        {F.stepOf(step)} · {step === 1 ? F.step1Title : F.step2Title}
       </p>
 
       {step === 1 ? (
@@ -356,38 +376,19 @@ export function OwnerForm() {
             </div>
           </dialog>
 
-          {formError && <p className="err form-err" role="alert">{formError}</p>}
-
-          <button className="btn-primary" type="submit" disabled={busy} aria-busy={busy}>
-            {busy ? F.saving : F.next}
-            {!busy && <ArrowRight />}
-          </button>
-        </form>
-      ) : (
-        <form onSubmit={onSubmit} noValidate>
-          <SheetSelect
-            label={F.homeType.label}
-            sheetTitle={F.homeType.sheetTitle}
-            options={HOME_TYPES}
-            value={s2.homeType}
-            onChange={(v) => {
-              setS2({ ...s2, homeType: v });
-              setE2({ ...e2, homeType: undefined });
-            }}
-            error={e2.homeType}
-          />
-
           <div className="field">
-            <label htmlFor={ids("locationText")}>{F.location.label}</label>
+            <label htmlFor={ids("area")}>{F.area.label}</label>
             <input
-              id={ids("locationText")}
+              id={ids("area")}
               type="text"
-              autoComplete="street-address"
-              placeholder={F.location.placeholder}
-              value={s2.locationText}
-              onChange={(e) => setS2({ ...s2, locationText: e.target.value })}
-              aria-invalid={!!e2.locationText}
-              aria-describedby={e2.locationText ? ids("loc-err") : undefined}
+              autoComplete="address-level3"
+              placeholder={F.area.placeholder}
+              maxLength={120}
+              value={s1.area}
+              onChange={(e) => setS1({ ...s1, area: e.target.value })}
+              onBlur={() => blur1("area")}
+              aria-invalid={!!e1.area}
+              aria-describedby={e1.area ? ids("area-err") : undefined}
             />
             <button
               type="button"
@@ -400,31 +401,95 @@ export function OwnerForm() {
               {loc === "added" && <Check />}
             </button>
             {loc === "denied" && <p className="hint">{F.location.denied}</p>}
-            {e2.locationText && <p className="err" id={ids("loc-err")}>{e2.locationText}</p>}
+            {e1.area && <p className="err" id={ids("area-err")}>{e1.area}</p>}
           </div>
 
-          <fieldset className="field" aria-describedby={e2.availability ? ids("when-err") : undefined}>
-            <legend>{F.when.label}</legend>
-            <div className="chips">
-              {F.when.options.map((o, i) => (
-                <label key={o} className="chip">
-                  <input
-                    id={ids(`when-${i}`)}
-                    type="radio"
-                    name={ids("when")}
-                    value={o}
-                    checked={s2.availability === o}
-                    onChange={() => {
-                      setS2({ ...s2, availability: o });
-                      setE2({ ...e2, availability: undefined });
-                    }}
-                  />
-                  <span>{o}</span>
-                </label>
-              ))}
-            </div>
-            {e2.availability && <p className="err" id={ids("when-err")}>{e2.availability}</p>}
-          </fieldset>
+          {formError && <p className="err form-err" role="alert">{formError}</p>}
+
+          <button className="btn-primary" type="submit" disabled={busy} aria-busy={busy}>
+            {busy ? F.saving : F.next}
+            {!busy && <ArrowRight />}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={onSubmit} noValidate>
+          <ChoiceChips
+            label={F.propertyType.label}
+            options={PROPERTY_TYPES}
+            value={s2.propertyType}
+            onChange={(v) => set2("propertyType", v)}
+            error={e2.propertyType}
+            firstId={ids("propertyType")}
+          />
+
+          {s2.propertyType === "Rental house" && (
+            <ChoiceChips
+              label={F.configuration.label}
+              options={BHK_OPTIONS}
+              value={s2.configuration}
+              onChange={(v) => set2("configuration", v)}
+              error={e2.configuration}
+              firstId={ids("configuration")}
+            />
+          )}
+
+          <SheetSelect
+            label={F.rent.label}
+            sheetTitle={F.rent.sheetTitle}
+            placeholder={F.rent.placeholder}
+            options={RENT_LABELS}
+            value={s2.rentRange}
+            onChange={(v) => set2("rentRange", v)}
+            error={e2.rentRange}
+            buttonId={ids("rentRange")}
+          />
+
+          <ChoiceChips
+            label={F.when.label}
+            options={AVAILABLE_FROM}
+            value={s2.availability}
+            onChange={(v) => set2("availability", v)}
+            error={e2.availability}
+            firstId={ids("availability")}
+            wide
+          />
+          {s2.availability === SPECIFIC_DATE && (
+            <DateField
+              id={ids("availableDate")}
+              label={F.date.label}
+              min={today}
+              value={s2.availableDate}
+              onChange={(v) => set2("availableDate", v)}
+              error={e2.availableDate}
+            />
+          )}
+
+          <MultiChips
+            label={F.tenantTypes.label}
+            hint={F.tenantTypes.hint}
+            options={PREFERRED_TENANTS}
+            value={s2.tenantTypes}
+            onChange={(v) => set2("tenantTypes", v)}
+            optional={F.optional}
+          />
+
+          <SheetSelect
+            label={F.propertyCount.label}
+            sheetTitle={F.propertyCount.sheetTitle}
+            placeholder={F.propertyCount.placeholder}
+            options={PROPERTY_COUNTS}
+            value={s2.propertyCount as (typeof PROPERTY_COUNTS)[number] | ""}
+            onChange={(v) => set2("propertyCount", v)}
+            optional={F.optional}
+          />
+
+          <NotesField
+            label={F.notes.label}
+            placeholder={F.notes.placeholder}
+            value={s2.notes}
+            onChange={(v) => set2("notes", v)}
+            optional={F.optional}
+          />
 
           <div className="field">
             <span className="label">

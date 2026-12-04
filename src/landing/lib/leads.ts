@@ -61,11 +61,19 @@ async function ensureTable(sql: Sql) {
   await sql.query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new'`);
   // Added 2026-12: what kind of place the owner is renting out (House / Apartment / Villa / Office space).
   await sql.query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS home_type TEXT`);
+  // Added 2026-12-04: full property-information step.
+  await sql.query(`ALTER TABLE ${TABLE}
+    ADD COLUMN IF NOT EXISTS configuration TEXT,
+    ADD COLUMN IF NOT EXISTS rent_range TEXT,
+    ADD COLUMN IF NOT EXISTS available_date DATE,
+    ADD COLUMN IF NOT EXISTS tenant_types JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN IF NOT EXISTS property_count TEXT,
+    ADD COLUMN IF NOT EXISTS notes TEXT`);
   ready = true;
 }
 
 /* ---------- dev-only memory store ---------- */
-type MemLead = Step1 & Partial<Step2> & Tracking & { token: string; position: number | null };
+type MemLead = Step1 & Partial<Step2> & Tracking & { token: string; position: number | null; locationText?: string; photoUrls?: string[] };
 const g = globalThis as unknown as { __ifhMemLeads?: Map<string, MemLead> };
 const mem = (g.__ifhMemLeads ??= new Map<string, MemLead>()); // keyed by phone
 
@@ -94,7 +102,7 @@ export async function savePartialLead(step1: Step1, tracking: Tracking): Promise
       ? existing.position !== null
         ? existing // completed: never modified from the public form
         : { ...existing, ...step1 }
-      : { ...step1, ...tracking, token: randomUUID(), position: null };
+      : { ...step1, locationText: step1.area, ...tracking, token: randomUUID(), position: null };
     mem.set(step1.phone, lead);
     return { leadId: lead.token };
   }
@@ -103,14 +111,15 @@ export async function savePartialLead(step1: Step1, tracking: Tracking): Promise
   // modified from the public form: re-submitting returns the same seat but changes nothing.
   // An unfinished (step-1 only) lead may be refreshed with the latest name/town.
   const rows = (await sql.query(
-    `INSERT INTO ${TABLE} AS t (token, name, phone, town, utm, fbclid)
-     VALUES ($1, $2, $3, $4, $5::jsonb, $6)
+    `INSERT INTO ${TABLE} AS t (token, name, phone, town, utm, fbclid, location_text)
+     VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7)
      ON CONFLICT (phone) DO UPDATE
        SET name = CASE WHEN t.completed_at IS NULL THEN EXCLUDED.name ELSE t.name END,
            town = CASE WHEN t.completed_at IS NULL THEN EXCLUDED.town ELSE t.town END,
+           location_text = CASE WHEN t.completed_at IS NULL THEN EXCLUDED.location_text ELSE t.location_text END,
            updated_at = CASE WHEN t.completed_at IS NULL THEN now() ELSE t.updated_at END
      RETURNING token`,
-    [randomUUID(), step1.name, step1.phone, step1.town, JSON.stringify(tracking.utm), tracking.fbclid],
+    [randomUUID(), step1.name, step1.phone, step1.town, JSON.stringify(tracking.utm), tracking.fbclid, step1.area],
   )) as { token: string }[];
   return { leadId: rows[0].token };
 }
@@ -138,7 +147,6 @@ export async function completeLead(
   await ensureTable(sql);
   const params = [
     leadId,
-    step2.locationText || null,
     step2.lat,
     step2.lng,
     step2.availability,
@@ -146,11 +154,19 @@ export async function completeLead(
     step2.photoCount,
     step2.waConsent,
     leadEventId,
-    step2.homeType || null,
+    step2.propertyType || null,
+    step2.configuration || null,
+    step2.rentRange || null,
+    step2.availableDate || null,
+    JSON.stringify(step2.tenantTypes),
+    step2.propertyCount || null,
+    step2.notes || null,
   ];
-  const update = `location_text = $2, lat = $3, lng = $4, availability = $5, photo_urls = $6::jsonb,
-                  photo_count = $7, wa_consent = $8, lead_event_id = COALESCE(lead_event_id, $9),
-                  home_type = $10, updated_at = now()`;
+  // location_text (the area) was saved in step 1.
+  const update = `lat = $2, lng = $3, availability = $4, photo_urls = $5::jsonb,
+                  photo_count = $6, wa_consent = $7, lead_event_id = COALESCE(lead_event_id, $8),
+                  home_type = $9, configuration = $10, rent_range = $11, available_date = $12,
+                  tenant_types = $13::jsonb, property_count = $14, notes = $15, updated_at = now()`;
 
   // Two people finishing at the same instant can compute the same next position; the UNIQUE
   // constraint rejects one of them, which then simply retries with the next number.
@@ -199,6 +215,12 @@ export type AdminLead = {
   lat: number | null;
   lng: number | null;
   availability: string | null;
+  configuration: string | null;
+  rentRange: string | null;
+  availableDate: string | null;
+  tenantTypes: string[];
+  propertyCount: string | null;
+  notes: string | null;
   photoUrls: string[];
   photoCount: number;
   waConsent: boolean;
@@ -219,9 +241,11 @@ export async function listLeads(): Promise<AdminLead[]> {
   const sql = db();
   if (!sql) {
     return [...mem.values()].map((l) => ({
-      token: l.token, name: l.name, phone: l.phone, town: l.town, homeType: (l as { homeType?: string }).homeType ?? null,
+      token: l.token, name: l.name, phone: l.phone, town: l.town, homeType: l.propertyType || null,
       locationText: l.locationText ?? null, lat: l.lat ?? null, lng: l.lng ?? null,
-      availability: l.availability ?? null, photoUrls: (l as { photoUrls?: string[] }).photoUrls ?? [], photoCount: l.photoCount ?? 0,
+      availability: l.availability || null, configuration: l.configuration || null, rentRange: l.rentRange || null,
+      availableDate: l.availableDate || null, tenantTypes: l.tenantTypes ?? [], propertyCount: l.propertyCount || null,
+      notes: l.notes || null, photoUrls: l.photoUrls ?? [], photoCount: l.photoCount ?? 0,
       waConsent: Boolean(l.waConsent), utm: l.utm ?? {}, fbclid: l.fbclid ?? null,
       position: l.position, status: ((l as { status?: LeadStatus }).status ?? "new"),
       completed: l.position !== null, createdAt: new Date().toISOString(),
@@ -230,7 +254,8 @@ export async function listLeads(): Promise<AdminLead[]> {
   await ensureTable(sql);
   const rows = (await sql.query(
     `SELECT token, name, phone, town, home_type, location_text, lat, lng, availability,
-            photo_urls, photo_count, wa_consent, utm, fbclid, position,
+            configuration, rent_range, to_char(available_date, 'YYYY-MM-DD') AS available_date,
+            tenant_types, property_count, notes, photo_urls, photo_count, wa_consent, utm, fbclid, position,
             status, completed_at, created_at
        FROM ${TABLE}
       ORDER BY created_at DESC`,
@@ -242,6 +267,12 @@ export async function listLeads(): Promise<AdminLead[]> {
     lat: r.lat == null ? null : Number(r.lat),
     lng: r.lng == null ? null : Number(r.lng),
     availability: (r.availability as string | null) ?? null,
+    configuration: (r.configuration as string | null) ?? null,
+    rentRange: (r.rent_range as string | null) ?? null,
+    availableDate: (r.available_date as string | null) ?? null,
+    tenantTypes: asArr(r.tenant_types),
+    propertyCount: (r.property_count as string | null) ?? null,
+    notes: (r.notes as string | null) ?? null,
     photoUrls: asArr(r.photo_urls),
     photoCount: Number(r.photo_count ?? 0),
     waConsent: Boolean(r.wa_consent),

@@ -2391,3 +2391,20 @@ a {
   .privacy .app-phone { --ph: min(calc(100svh - var(--topbar-h) - 200px), 620px); }
   .pc-preview-label { font-size: 12px; }
 }
+
+/* ==========================================================================
+   Tighter rhythm between sections (2026-12-04): sections are as tall as their
+   content; the pinned ones still pin, without leaving screen-high gaps.
+   ========================================================================== */
+.zero-pin {
+  min-height: 0;
+  padding: clamp(40px, 7svh, 72px) var(--gutter) clamp(40px, 7svh, 72px);
+}
+.lock {
+  min-height: 0;
+  padding-top: clamp(28px, 5svh, 48px);
+}
+@media (max-width: 1023px) {
+  /* The sticky panel is content-height, so when the section ends the form follows straight after. */
+  .privacy-sticky { height: auto; padding-bottom: 24px; }
+}

@@ -83,7 +83,9 @@ export function ZeroReveal() {
 
         const pin = q(".zero-pin")[0];
         // Pin: holds the section for ~1.5 screens.
-        const st = ScrollTrigger.create({ trigger: pin, start: "top top+=56", end: "+=150%", pin: true, anticipatePin: 1 });
+        // Pinned with its middle at the middle of the screen (below the 56px bar), so the section can be
+        // only as tall as its content: no empty screen-height bands before/after it.
+        const st = ScrollTrigger.create({ trigger: pin, start: "center center+=28", end: "+=150%", pin: true, anticipatePin: 1 });
         pinTrigger = st;
         // Play: starts a little BEFORE the pin, so the sequence is already running when it locks
         // and can never sit blank if the scroll stops exactly on the pin line.

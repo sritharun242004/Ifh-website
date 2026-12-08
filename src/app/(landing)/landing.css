@@ -2179,7 +2179,8 @@ a {
 /* Phones: no pop-up message card on the hero photos (the photo speaks for itself). */
 @media (max-width: 1023px) {
   .hero-app .hero-note-card { display: none; }
-  .hero-app .hero-card { padding-bottom: 0; height: 320px; }
+  /* Same 20px of green under the photo as at its sides, so it doesn't sit on the frame's edge. */
+  .hero-app .hero-card { padding-bottom: 0; height: 320px; margin-bottom: 20px; }
 }
 
 

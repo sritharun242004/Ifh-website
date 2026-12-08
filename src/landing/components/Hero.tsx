@@ -14,6 +14,7 @@ export function Hero() {
   const slides: HeroSlide[] = config.heroSlides.map((s, i) => ({
     src: findSlotImage(s.slot),
     alt: s.alt,
+    label: s.label,
     focus: "focus" in s ? s.focus : undefined,
     note: h.notes[i % h.notes.length],
   }));

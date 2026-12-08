@@ -450,6 +450,10 @@ a {
   font-size: 12px;
   font-weight: 600;
   backdrop-filter: blur(4px);
+  animation: fade-in 220ms var(--ease-out); /* re-runs as each photo's label swaps in */
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo-tag { animation: none; }
 }
 .hero-note-card {
   position: absolute;

@@ -25,12 +25,13 @@ export const config = {
   heroSlides: [
     // Real homes (Wikimedia Commons, CC BY / CC BY-SA) — ordinary houses and flats, not styled
     // show-flats. Credits: config.photoCredits + /photo-credits. focus = CSS object-position when cropped.
-    { slot: "home-upstairs", alt: "A two-storey house with an outside staircase to the upstairs portion, Anna Nagar, Chennai", focus: "50% 60%" },
-    { slot: "home-courtallam", alt: "An independent house with a gate in Courtallam, Tenkasi district" },
-    { slot: "home-flats", alt: "An apartment complex with low-rise blocks of flats in Chennai" },
-    { slot: "home-two-storey", alt: "A two-storey family house with a balcony and a gate" },
-    { slot: "home-gate", alt: "A white independent house behind a gate in a residential street" },
-    { slot: "home-small", alt: "A small single-storey house with a grille gate" },
+    // label = the kind of home, shown in the photo's top-left tag.
+    { slot: "home-upstairs", label: "Upstairs portion", alt: "A two-storey house with an outside staircase to the upstairs portion, Anna Nagar, Chennai", focus: "50% 60%" },
+    { slot: "home-courtallam", label: "Independent house", alt: "An independent house with a gate in Courtallam, Tenkasi district" },
+    { slot: "home-flats", label: "Apartment", alt: "An apartment complex with low-rise blocks of flats in Chennai" },
+    { slot: "home-two-storey", label: "3 BHK house", alt: "A two-storey family house with a balcony and a gate" },
+    { slot: "home-gate", label: "Villa", alt: "A white independent house behind a gate in a residential street" },
+    { slot: "home-small", label: "1 BHK house", alt: "A small single-storey house with a grille gate" },
   ],
   /** Attribution for the hero photos (required by their CC licences); shown on /photo-credits. */
   photoCredits: [

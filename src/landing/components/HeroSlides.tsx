@@ -12,7 +12,7 @@ export type HeroNote = {
   verified?: boolean;
   meta: string;
 };
-export type HeroSlide = { src: string | null; alt: string; focus?: string; note: HeroNote };
+export type HeroSlide = { src: string | null; alt: string; label?: string; focus?: string; note: HeroNote };
 
 const EVERY_MS = 3500;
 
@@ -109,7 +109,10 @@ export function HeroSlides({
             )}
           </span>
         ))}
-        <span className="hero-photo-tag">{tag}</span>
+        {/* The kind of home in the photo on screen (falls back to the generic tag). */}
+        <span key={index} className="hero-photo-tag">
+          {slides[index].label ?? tag}
+        </span>
         {count > 1 && (
           <span className="hero-dots" aria-hidden="true">
             {slides.map((_, i) => (

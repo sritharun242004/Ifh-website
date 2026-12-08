@@ -48,7 +48,7 @@ export const copy = {
     kicker: "No more",
     bigLine: "1 MONTH RENT",
     toBroker: "to the broker.",
-    payoff: "Unga rent. Full-ah ungalukku.",
+    payoff: "Your rent. All of it, yours.",
   },
 
   /** Section 2: four kinds of rental, each with how tenants see it and how the owner is notified. */
@@ -123,14 +123,14 @@ export const copy = {
   },
 
   form: {
-    titleLines: ["Unga spot-ah", "lock pannunga."],
+    titleLines: ["Claim your", "free spot."],
     waitlistTitleLines: ["Join the", "waitlist."],
     counterSuffix: "free spots left",
     counterGone: "All 500 free spots taken",
     stepOf: (n: number) => `Step ${n} of 2`,
     name: { label: "Your name", placeholder: "Eg. Murugan" },
     phone: { label: "Phone number", placeholder: "10 digit number" },
-    town: { label: "Property town", placeholder: "Choose your town", sheetTitle: "Unga town?" },
+    town: { label: "Property town", placeholder: "Choose your town", sheetTitle: "Your town?" },
     area: { label: "Property area / locality", placeholder: "Eg. Courtallam Road" },
     next: "Next",
     step1Title: "Basic information",
@@ -191,9 +191,9 @@ export const copy = {
       network: "Could not save. Check internet and try again.",
     },
     success: {
-      title: (n: number) => `Done! Unga spot #${n} locked.`,
+      title: (n: number) => `Done! Spot #${n} is yours.`,
       waitlistTitle: "Done! You are on the waitlist.",
-      whatsapp: "WhatsApp-la confirmation varum.",
+      whatsapp: "You'll get a confirmation on WhatsApp.",
       noWhatsapp: "We will call you soon.",
       openWhatsapp: "Open WhatsApp",
       waText: (name: string) => `Hi iFindHouse, I just signed up. My name is ${name}.`,
@@ -220,10 +220,10 @@ export const copy = {
   /** Tenant mode: every visible word for people looking for a house. */
   tenant: {
     form: {
-      titleLines: ["Unga requirement", "sollunga."],
+      titleLines: ["Tell us what", "you need."],
       name: { label: "Your name", placeholder: "Eg. Priya" },
       phone: { label: "Phone number", placeholder: "10 digit number" },
-      town: { label: "Preferred town", placeholder: "Choose your town", sheetTitle: "Endha town?" },
+      town: { label: "Preferred town", placeholder: "Choose your town", sheetTitle: "Which town?" },
       area: { label: "Preferred area / locality", placeholder: "Eg. Near new bus stand" },
       step1Title: "Basic information",
       step2Title: "Rental requirements",
@@ -251,13 +251,13 @@ export const copy = {
       success: {
         title: "Done! Requirement posted.",
         updated: "Done! Requirement updated.",
-        whatsapp: "Matching homes vandha WhatsApp-la solluvom.",
-        noWhatsapp: "Matching homes vandha call pannuvom.",
+        whatsapp: "We'll WhatsApp you when matching homes come up.",
+        noWhatsapp: "We'll call you when matching homes come up.",
         openWhatsapp: "Open WhatsApp",
         waText: (name: string) => `Hi iFindHouse, I posted my house requirement. My name is ${name}.`,
       },
     },
-    sticky: { label: "Broker illama veedu", cta: "Post Requirement" },
+    sticky: { label: "Homes without brokers", cta: "Post Requirement" },
   },
 
   sticky: {

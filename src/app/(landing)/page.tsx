@@ -1,3 +1,4 @@
+import { Analytics } from "@/landing/components/Analytics";
 import { Footer } from "@/landing/components/Footer";
 import { FormSection } from "@/landing/components/FormSection";
 import { Hero } from "@/landing/components/Hero";
@@ -29,6 +30,7 @@ export default function LandingPage() {
         </main>
         <Footer />
         <StickyCta />
+        <Analytics />
       </ModeProvider>
     </SeatsProvider>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useLayoutEffect, useState, type ReactNode } from "react";
+import { trackEvent } from "@/landing/lib/analytics";
 import { trackCustom } from "@/landing/lib/pixel";
 
 export type Mode = "owner" | "tenant";
@@ -26,6 +27,7 @@ export function ModeProvider({ children }: { children: ReactNode }) {
   const setMode = useCallback((m: Mode) => {
     setModeState(m);
     setSwitched(true);
+    if (m === "tenant") trackEvent("mode_tenant");
     const url = new URL(location.href);
     if (m === "tenant") url.searchParams.set("mode", "tenant");
     else url.searchParams.delete("mode");

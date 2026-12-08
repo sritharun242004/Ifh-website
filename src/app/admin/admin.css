@@ -192,3 +192,50 @@ textarea.input { height: auto; min-height: 90px; padding: 10px 12px; resize: ver
 .dangerAsk { padding: 14px; border-radius: 12px; background: #fdecec; }
 .dangerAsk p { margin: 0 0 12px; font-size: 14px; color: var(--ink); }
 .dangerBtns { display: flex; gap: 8px; }
+
+/* ---------- Analytics tab ---------- */
+.anGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .anGrid { grid-template-columns: minmax(0, 1fr); } }
+.panel { padding: 18px 20px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); min-width: 0; }
+.panel h2 { margin: 0; font-size: 15px; letter-spacing: -0.01em; }
+.panel h3 { margin: 18px 0 8px; font-size: 13px; color: var(--ink-2); }
+.panelNote { margin: 4px 0 14px; color: var(--muted); font-size: 12.5px; line-height: 1.45; max-width: 70ch; }
+.panel .tableWrap { border-radius: 12px; }
+.r { text-align: right; }
+.tTable th.r { text-align: right; }
+
+.statStrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; border: 1px solid var(--line);
+  border-radius: 16px; background: var(--card); overflow: hidden; }
+.statStrip > div { padding: 14px 18px 16px; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin-right: -1px; margin-bottom: -1px; }
+.statStrip dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.statStrip dd { margin: 6px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
+  font-variant-numeric: tabular-nums; }
+.statStrip small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+
+.anTable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.anTable th { padding: 0 0 8px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; text-align: left; }
+.anTable td { padding: 7px 0; border-top: 1px solid var(--line-2); vertical-align: middle; }
+.anTable td:first-child { padding-right: 14px; white-space: nowrap; }
+.anTable td:nth-child(2) { width: 58%; }
+
+.meter { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.meterTrack { flex: 1; height: 8px; border-radius: 4px; background: var(--line-2); overflow: hidden; }
+.meterFill { display: block; height: 100%; border-radius: 4px; background: var(--pine); }
+.meterVal { min-width: 44px; text-align: right; font-weight: 600; color: var(--ink); }
+
+.funnel h3:first-child { margin-top: 0; }
+.funnel + .funnel { margin-top: 22px; }
+.funnelRow { display: grid; grid-template-columns: minmax(120px, 0.9fr) minmax(0, 1.4fr) 42px; gap: 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line-2); font-size: 13px; }
+.funnelDrop { color: var(--muted); font-size: 12px; text-align: right; }
+
+.daily { position: relative; display: flex; align-items: stretch; gap: 3px; height: 200px; padding: 18px 0 24px; border-bottom: 1px solid var(--line); }
+.dailyMax { position: absolute; top: 0; left: 0; color: var(--muted); font-size: 11px; }
+.dailyCol { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; border-radius: 4px; outline-offset: 1px; }
+.dailyBar { display: block; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--pine); transition: background 0.15s; }
+.dailyCol:hover .dailyBar, .dailyCol:focus-visible .dailyBar { background: #2c7a68; }
+.dailyDay { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 11px; white-space: nowrap; }
+.dailyCol:hover::after, .dailyCol:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); z-index: 2; padding: 7px 10px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 12px;
+  white-space: nowrap; box-shadow: var(--shadow-lift); pointer-events: none; }
+.dailyCol:first-child:hover::after, .dailyCol:first-child:focus-visible::after { left: 0; transform: none; }
+.dailyCol:last-child:hover::after, .dailyCol:last-child:focus-visible::after { left: auto; right: 0; transform: none; }

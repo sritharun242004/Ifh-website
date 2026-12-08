@@ -141,10 +141,10 @@ export function PrivacySection() {
             {step + 1}/{STEPS.length}
           </p>
           <div className="pc-ctas">
-            <button type="button" className="pc-cta" onClick={() => openForm("owner")}>
+            <button type="button" className="pc-cta" data-track="cta_click" onClick={() => openForm("owner")}>
               {P.listOwner}
             </button>
-            <button type="button" className="pc-cta pc-cta-ghost" onClick={() => openForm("tenant")}>
+            <button type="button" className="pc-cta pc-cta-ghost" data-track="cta_click" onClick={() => openForm("tenant")}>
               {P.postNeed}
             </button>
           </div>

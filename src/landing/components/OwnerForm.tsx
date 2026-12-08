@@ -5,6 +5,7 @@ import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { compressImage } from "@/landing/lib/compressImage";
 import { addressLine, bestPosition, kmBetween, MAX_ACCURACY_M, MAX_TOWN_KM, TOWN_CENTRES, type GeoAddress } from "@/landing/lib/geo";
+import { trackEvent } from "@/landing/lib/analytics";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   cleanPhone,
@@ -168,6 +169,7 @@ export function OwnerForm() {
     }
     leadId.current = res.data.leadId;
     trackCustom("Step1Complete", { town: data.town });
+    trackEvent("owner_step1");
     setStep(2);
   };
 
@@ -196,6 +198,7 @@ export function OwnerForm() {
         }
         setS2((v) => ({ ...v, lat, lng, geoAccuracy: Math.round(accuracy), geoAddress: "" }));
         setLoc("added");
+        trackEvent("location_used");
         lookUpAddress(lat, lng);
       })
       .catch((err: GeolocationPositionError | Error) => setLoc("code" in err && err.code === 1 ? "denied" : "nofix"));
@@ -282,6 +285,7 @@ export function OwnerForm() {
       return;
     }
     track("Lead", { content_name: "owner_free_spot", town: s1.town }, eventId);
+    trackEvent("owner_done");
     setDone({ position: res.data.position, consent: data.waConsent, name: s1.name, waitlist: res.data.position > config.seatTotal });
     refresh(); // the counter everywhere drops to the real new value
   };

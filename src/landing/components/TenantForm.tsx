@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
+import { trackEvent } from "@/landing/lib/analytics";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   FACILITIES,
@@ -115,6 +116,7 @@ export function TenantForm() {
     setErr((p) => ({ ...p, name: errors.name, phone: errors.phone, town: errors.town, area: errors.area }));
     if (hasErrors(errors)) return focusFirst(errors);
     trackCustom("TenantStep1Complete", { town: f.town });
+    trackEvent("tenant_step1");
     setStep(2);
   };
 
@@ -148,6 +150,7 @@ export function TenantForm() {
       return;
     }
     track("Lead", { content_name: "tenant_requirement", town: data.town, bhk: data.bhk }, eventId);
+    trackEvent("tenant_done");
     setDone({ name: data.name, consent: data.waConsent, updated: !!body?.updated });
   };
 

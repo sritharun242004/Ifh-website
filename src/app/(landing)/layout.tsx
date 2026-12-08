@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Manrope, Montserrat, Noto_Sans_Tamil } from "next/font/google";
+import "../fonts.css";
 import { MetaPixel } from "@/landing/components/MetaPixel";
 import { copy } from "@/landing/copy";
 import { config } from "@/landing/config";
@@ -44,34 +44,6 @@ const structuredData = {
 
 /* Owner landing page root layout. Separate from (site) so none of the legacy CSS/JS ships here.
    Only the headline font is preloaded. */
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["800"],
-  variable: "--f-head",
-  display: "swap",
-});
-const hanken = Hanken_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--f-body",
-  display: "swap",
-  preload: false,
-});
-const montserrat = Montserrat({
-  // latin-ext carries the ₹ glyph; it is only downloaded when ₹ is on screen (unicode-range).
-  subsets: ["latin", "latin-ext"],
-  weight: ["800", "900"],
-  variable: "--f-num",
-  display: "swap",
-  preload: false,
-});
-const tamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
-  weight: ["800"],
-  variable: "--f-ta",
-  display: "swap",
-  preload: false,
-});
 
 export const metadata: Metadata = {
   title: copy.meta.title,
@@ -124,7 +96,6 @@ export default function LandingRootLayout({ children }: { children: React.ReactN
   return (
     <html
       lang="en-IN"
-      className={`${manrope.variable} ${hanken.variable} ${montserrat.variable} ${tamil.variable}`}
     >
       <body>
         <script

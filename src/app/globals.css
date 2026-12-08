@@ -47,7 +47,7 @@
   --accent-orange: #ffc091;
 
   /* Type */
-  /* --font-manrope / --font-hanken / --font-montserrat are provided by next/font in (site)/layout.tsx */
+  /* --font-manrope / --font-hanken / --font-montserrat come from app/fonts.css (self-hosted) */
   --font-display: var(--font-manrope), system-ui, -apple-system, sans-serif;
   --font-ui: var(--font-hanken), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-montserrat), ui-monospace, monospace;

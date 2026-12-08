@@ -1,54 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, RefreshCw, Search } from "lucide-react";
+import { CalendarDays, Download, MapPin, Phone, RefreshCw, Search, Wallet } from "lucide-react";
+import Kanban from "./Kanban";
+import TenantDrawer from "./TenantDrawer";
+import {
+  budgetText,
+  day,
+  moveText,
+  sourceText,
+  TENANT_STAGES,
+  whoText,
+  type Tenant,
+  type TenantStatus as Status,
+} from "./tenantMeta";
 
-type Status = "new" | "contacted" | "matched" | "closed";
-type Tenant = {
-  token: string;
-  createdAt: string;
-  updatedAt: string;
-  name: string;
-  phone: string;
-  town: string;
-  area: string | null;
-  homeType: string | null; // older rows
-  tenantType: string | null;
-  bhk: string;
-  budgetRange: string | null;
-  budget: number;
-  moveWhen: string | null;
-  moveIn: string | null;
-  occupants: string | null;
-  facilities: string[];
-  notes: string | null;
-  waConsent: boolean;
-  utm?: Record<string, string>;
-  fbclid?: string | null;
-  status: Status;
-};
-
-const STATUSES: { value: Status; label: string }[] = [
-  { value: "new", label: "New" },
-  { value: "contacted", label: "Contacted" },
-  { value: "matched", label: "Matched" },
-  { value: "closed", label: "Closed" },
-];
 const BHKS = ["All", "1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK", "Shared accommodation"] as const;
-
-/** Where the tenant came from: ad campaign (utm) and/or a Facebook ad click. */
-const sourceText = (r: { utm?: Record<string, string>; fbclid?: string | null }) =>
-  [r.utm?.utm_source, r.utm?.utm_campaign, r.fbclid ? "Facebook ad" : ""].filter(Boolean).join(" · ");
-const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-/** Range the tenant picked; older rows (before ranges) show their typed amount. */
-const budgetText = (r: { budgetRange: string | null; budget: number }) => r.budgetRange ?? inr(r.budget);
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-const moveDay = (ymd: string) => new Date(`${ymd}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-/** "Within 15 days", or the exact date when they picked one (older rows: just the date). */
-const moveText = (r: { moveWhen: string | null; moveIn: string | null }) =>
-  r.moveWhen && r.moveWhen !== "Specific date" ? r.moveWhen : r.moveIn ? moveDay(r.moveIn) : "—";
-/** Tenant type (older rows: the home type they picked). */
-const whoText = (r: { tenantType: string | null; homeType: string | null }) => r.tenantType ?? r.homeType ?? "—";
+type View = "board" | "list";
 
 /** Tenant requirements from the landing page's tenant mode. Counts live here only (not public). */
 export default function Tenants() {
@@ -58,6 +26,8 @@ export default function Tenants() {
   const [query, setQuery] = useState("");
   const [town, setTown] = useState("All");
   const [bhk, setBhk] = useState<(typeof BHKS)[number]>("All");
+  const [view, setView] = useState<View>("board");
+  const [selected, setSelected] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -151,6 +121,18 @@ export default function Tenants() {
               </button>
             ))}
           </div>
+          <div className="segmented" role="group" aria-label="View">
+            {(
+              [
+                ["board", "Board"],
+                ["list", "List"],
+              ] as const
+            ).map(([v, label]) => (
+              <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-pressed={view === v}>
+                {label}
+              </button>
+            ))}
+          </div>
           <button className="btn small" onClick={exportCsv} disabled={!visible.length}>
             <Download size={14} />
             CSV
@@ -181,6 +163,17 @@ export default function Tenants() {
         <div className="skeleton" style={{ height: 240, borderRadius: 16 }} />
       ) : visible.length === 0 ? (
         <p className="empty">{rows.length === 0 ? "No tenant requirements yet." : "No tenants match these filters."}</p>
+      ) : view === "board" ? (
+        <Kanban
+          stages={TENANT_STAGES}
+          items={visible}
+          idOf={(r) => r.token}
+          stageOf={(r) => r.status}
+          label={(r) => r.name}
+          card={(r) => <TenantCard t={r} />}
+          onOpen={(r) => setSelected(r.token)}
+          onMove={(r, to) => void setStatus(r.token, to)}
+        />
       ) : (
         <div className="tableWrap">
           <table className="tTable">
@@ -242,8 +235,8 @@ export default function Tenants() {
                       onChange={(e) => setStatus(r.token, e.target.value as Status)}
                       aria-label={`Status for ${r.name}`}
                     >
-                      {STATUSES.map((s) => (
-                        <option key={s.value} value={s.value}>
+                      {TENANT_STAGES.map((s) => (
+                        <option key={s.id} value={s.id}>
                           {s.label}
                         </option>
                       ))}
@@ -255,6 +248,55 @@ export default function Tenants() {
           </table>
         </div>
       )}
+
+      {selected && rows?.find((r) => r.token === selected) && (
+        <TenantDrawer
+          tenant={rows.find((r) => r.token === selected)!}
+          onClose={() => setSelected(null)}
+          onMove={(r, to) => void setStatus(r.token, to)}
+        />
+      )}
+    </>
+  );
+}
+
+/** One tenant on the board: who, what they want, budget, where, when. */
+function TenantCard({ t }: { t: Tenant }) {
+  return (
+    <>
+      <div className="leadTop">
+        <b>{t.name}</b>
+        <span className="seatTag">{t.bhk || whoText(t)}</span>
+      </div>
+      <div className="leadMeta">
+        <span>
+          <Phone size={12} />
+          +91 {t.phone.slice(0, 5)} {t.phone.slice(5)}
+        </span>
+      </div>
+      <div className="leadMeta">
+        <span className="ell">
+          <MapPin size={12} />
+          {t.town}
+          {t.area ? ` · ${t.area}` : ""}
+        </span>
+      </div>
+      <div className="leadMeta">
+        <span>
+          <Wallet size={12} />
+          {budgetText(t)}
+        </span>
+        <span>
+          <CalendarDays size={12} />
+          {moveText(t)}
+        </span>
+      </div>
+      <div className="leadMeta">
+        <span className="ell">
+          {whoText(t)}
+          {` · ${day(t.updatedAt)}`}
+        </span>
+      </div>
     </>
   );
 }

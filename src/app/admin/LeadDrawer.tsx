@@ -54,6 +54,11 @@ export default function LeadDrawer({
             <a className="btn small wa" href={`https://wa.me/${intl(lead.phone)}`} target="_blank" rel="noopener noreferrer">
               <MessageCircle size={14} /> WhatsApp
             </a>
+            {lead.lat != null && lead.lng != null && (
+              <a className="btn small" href={`https://www.google.com/maps?q=${lead.lat},${lead.lng}`} target="_blank" rel="noopener noreferrer">
+                <MapPin size={14} /> Maps
+              </a>
+            )}
           </div>
         </div>
 

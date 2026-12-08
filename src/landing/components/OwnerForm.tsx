@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { compressImage } from "@/landing/lib/compressImage";
+import { addressLine, type GeoAddress } from "@/landing/lib/geo";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   cleanPhone,
@@ -106,6 +107,7 @@ export function OwnerForm() {
     notes: "",
     lat: null,
     lng: null,
+    geoAddress: "",
     waConsent: false,
   });
   /** Set one step-2 field and clear its error. */
@@ -118,6 +120,8 @@ export function OwnerForm() {
   useEffect(() => setToday(todayIST()), []);
   const [e2, setE2] = useState<Errors<Step2>>({});
   const [loc, setLoc] = useState<"idle" | "locating" | "added" | "denied">("idle");
+  // The address Mapbox found for the pin (null while looking it up, or if nothing came back).
+  const [addr, setAddr] = useState<GeoAddress | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [photoBusy, setPhotoBusy] = useState(false);
 
@@ -171,12 +175,34 @@ export function OwnerForm() {
     setLoc("locating");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setS2((v) => ({ ...v, lat: pos.coords.latitude, lng: pos.coords.longitude }));
+        const { latitude: lat, longitude: lng } = pos.coords;
+        setS2((v) => ({ ...v, lat, lng, geoAddress: "" }));
         setLoc("added");
+        setAddr(null);
+        lookUpAddress(lat, lng);
       },
       () => setLoc("denied"),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
+  };
+
+  /** Pin -> street, area, city, district, state, PIN. Fills the town / area boxes only if empty. */
+  const lookUpAddress = async (lat: number, lng: number) => {
+    try {
+      const res = await fetch(`/api/geo/reverse?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}`);
+      if (!res.ok) return;
+      const a = (await res.json()) as GeoAddress;
+      setAddr(a);
+      setS2((v) => ({ ...v, geoAddress: addressLine(a) }));
+      const town = (config.towns as readonly string[]).find(
+        (t) => t !== "Other" && [a.city, a.district].some((x) => x.toLowerCase() === t.toLowerCase()),
+      );
+      const area = a.area || a.street;
+      setS1((v) => ({ ...v, town: v.town || town || "", area: v.area || area }));
+      setE1((e) => ({ ...e, ...(town ? { town: undefined } : {}), ...(area ? { area: undefined } : {}) }));
+    } catch {
+      /* the pin is still saved; the address is a nice-to-have */
+    }
   };
 
   const addPhotos = async (files: FileList | null) => {
@@ -401,6 +427,31 @@ export function OwnerForm() {
               {loc === "added" && <Check />}
             </button>
             {loc === "denied" && <p className="hint">{F.location.denied}</p>}
+            {loc === "added" && addr && (
+              <div className="geo-card" aria-live="polite">
+                <p className="geo-card-title">{F.location.found}</p>
+                <dl className="geo-grid">
+                  {(
+                    [
+                      ["street", F.location.street],
+                      ["area", F.location.area],
+                      ["city", F.location.city],
+                      ["district", F.location.district],
+                      ["state", F.location.state],
+                      ["pincode", F.location.pincode],
+                    ] as const
+                  )
+                    .filter(([k]) => addr[k])
+                    .map(([k, label]) => (
+                      <div key={k} className={k === "street" ? "geo-wide" : undefined}>
+                        <dt>{label}</dt>
+                        <dd>{addr[k]}</dd>
+                      </div>
+                    ))}
+                </dl>
+                <p className="geo-note">{F.location.note}</p>
+              </div>
+            )}
             {e1.area && <p className="err" id={ids("area-err")}>{e1.area}</p>}
           </div>
 

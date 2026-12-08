@@ -1453,6 +1453,48 @@ a {
   border-color: transparent;
 }
 
+/* Address found for the location pin */
+.geo-card {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--pine-tint);
+  border-radius: 16px;
+  background: var(--white);
+}
+.geo-card-title {
+  margin: 0 0 10px;
+  color: var(--pine);
+  font-size: 14px;
+  font-weight: 700;
+}
+.geo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin: 0;
+}
+.geo-grid .geo-wide {
+  grid-column: 1 / -1;
+}
+.geo-grid dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.geo-grid dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.geo-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* Availability chips */
 .chips {
   display: grid;

@@ -64,6 +64,7 @@ export type Step2 = {
   notes: string;
   lat: number | null;
   lng: number | null;
+  geoAddress: string; // the address found for the pin
   waConsent: boolean;
   photoCount: number;
 };
@@ -140,6 +141,7 @@ export function validateStep2(input: Partial<Record<keyof Step2, unknown>>) {
       notes: longText(input.notes),
       lat: num(input.lat, -90, 90),
       lng: num(input.lng, -180, 180),
+      geoAddress: clean(input.geoAddress, 300),
       waConsent: input.waConsent === true,
       photoCount: Math.max(0, Math.min(10, Math.floor(Number(input.photoCount) || 0))),
     } as Step2,

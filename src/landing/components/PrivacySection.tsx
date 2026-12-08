@@ -22,6 +22,9 @@ export function PrivacySection() {
   // Phones show one view at a time: each category is two scroll stops (tenant view, then owner view).
   const [view, setView] = useState<0 | 1>(0);
   const stops = () => (matchMedia("(max-width: 1023px)").matches ? 2 : 1);
+  // While a tapped tab smooth-scrolls to its stop, hold the screen on the target: otherwise every
+  // stop it passes on the way (e.g. 01's "You get notified") flashes up for a moment.
+  const jump = useRef<{ idx: number; timer: number } | null>(null);
 
   useEffect(() => {
     const el = section.current;
@@ -34,6 +37,11 @@ export function PrivacySection() {
       const p = range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0;
       const per = stops();
       const idx = Math.min(STEPS.length * per - 1, Math.floor(p * STEPS.length * per));
+      if (jump.current) {
+        if (idx !== jump.current.idx) return;
+        clearTimeout(jump.current.timer);
+        jump.current = null;
+      }
       setStep(Math.floor(idx / per));
       setView(per === 2 ? ((idx % 2) as 0 | 1) : 0);
     };
@@ -45,6 +53,7 @@ export function PrivacySection() {
     addEventListener("resize", onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      if (jump.current) clearTimeout(jump.current.timer);
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
     };
@@ -68,6 +77,11 @@ export function PrivacySection() {
     const per = stops();
     const idx = i * per + (per === 2 ? v : 0);
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setStep(i);
+    setView(per === 2 ? v : 0);
+    if (jump.current) clearTimeout(jump.current.timer);
+    // Released when the scroll lands on the target, or after 1.5s if the visitor scrolls elsewhere.
+    jump.current = { idx, timer: window.setTimeout(() => (jump.current = null), 1500) };
     scrollTo({ top: top + ((idx + 0.5) / (STEPS.length * per)) * range, behavior: smooth ? "smooth" : "auto" });
   };
 

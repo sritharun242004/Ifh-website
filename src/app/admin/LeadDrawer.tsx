@@ -81,6 +81,12 @@ export default function LeadDrawer({
                 )}
               </dd>
             </div>
+            {lead.geoAddress && (
+              <div style={{ gridColumn: "1 / -1" }}>
+                <dt>Address from location pin</dt>
+                <dd>{lead.geoAddress}</dd>
+              </div>
+            )}
             <div>
               <dt>Property type</dt>
               <dd>{lead.homeType || "—"}</dd>

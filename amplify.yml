@@ -10,7 +10,7 @@ frontend:
         # Amplify provides console env vars to the BUILD environment but NOT to the
         # Next.js SSR runtime. Persist the server-side ones into .env.production so
         # Next loads them at request time (DB connection, admin auth, photo uploads).
-        - env | grep -E '^(DATABASE_URL|ADMIN_EMAIL|ADMIN_PASSWORD|NEXT_PUBLIC_META_PIXEL_ID|LANDING_S3_[A-Z_]+)=' >> .env.production || true
+        - env | grep -E '^(DATABASE_URL|ADMIN_EMAIL|ADMIN_PASSWORD|NEXT_PUBLIC_META_PIXEL_ID|LANDING_S3_[A-Z_]+|MAPBOX_TOKEN)=' >> .env.production || true
         - pnpm run build
   artifacts:
     baseDirectory: .next

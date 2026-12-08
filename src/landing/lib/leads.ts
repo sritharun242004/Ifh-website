@@ -69,6 +69,7 @@ async function ensureTable(sql: Sql) {
     ADD COLUMN IF NOT EXISTS tenant_types JSONB NOT NULL DEFAULT '[]'::jsonb,
     ADD COLUMN IF NOT EXISTS property_count TEXT,
     ADD COLUMN IF NOT EXISTS notes TEXT`);
+  await sql.query(`ALTER TABLE ${TABLE} ADD COLUMN IF NOT EXISTS geo_address TEXT`);
   ready = true;
 }
 
@@ -161,12 +162,13 @@ export async function completeLead(
     JSON.stringify(step2.tenantTypes),
     step2.propertyCount || null,
     step2.notes || null,
+    step2.geoAddress || null,
   ];
   // location_text (the area) was saved in step 1.
   const update = `lat = $2, lng = $3, availability = $4, photo_urls = $5::jsonb,
                   photo_count = $6, wa_consent = $7, lead_event_id = COALESCE(lead_event_id, $8),
                   home_type = $9, configuration = $10, rent_range = $11, available_date = $12,
-                  tenant_types = $13::jsonb, property_count = $14, notes = $15, updated_at = now()`;
+                  tenant_types = $13::jsonb, property_count = $14, notes = $15, geo_address = $16, updated_at = now()`;
 
   // Two people finishing at the same instant can compute the same next position; the UNIQUE
   // constraint rejects one of them, which then simply retries with the next number.
@@ -212,6 +214,7 @@ export type AdminLead = {
   town: string;
   homeType: string | null;
   locationText: string | null;
+  geoAddress: string | null;
   lat: number | null;
   lng: number | null;
   availability: string | null;
@@ -242,7 +245,7 @@ export async function listLeads(): Promise<AdminLead[]> {
   if (!sql) {
     return [...mem.values()].map((l) => ({
       token: l.token, name: l.name, phone: l.phone, town: l.town, homeType: l.propertyType || null,
-      locationText: l.locationText ?? null, lat: l.lat ?? null, lng: l.lng ?? null,
+      locationText: l.locationText ?? null, geoAddress: l.geoAddress || null, lat: l.lat ?? null, lng: l.lng ?? null,
       availability: l.availability || null, configuration: l.configuration || null, rentRange: l.rentRange || null,
       availableDate: l.availableDate || null, tenantTypes: l.tenantTypes ?? [], propertyCount: l.propertyCount || null,
       notes: l.notes || null, photoUrls: l.photoUrls ?? [], photoCount: l.photoCount ?? 0,
@@ -253,7 +256,7 @@ export async function listLeads(): Promise<AdminLead[]> {
   }
   await ensureTable(sql);
   const rows = (await sql.query(
-    `SELECT token, name, phone, town, home_type, location_text, lat, lng, availability,
+    `SELECT token, name, phone, town, home_type, location_text, geo_address, lat, lng, availability,
             configuration, rent_range, to_char(available_date, 'YYYY-MM-DD') AS available_date,
             tenant_types, property_count, notes, photo_urls, photo_count, wa_consent, utm, fbclid, position,
             status, completed_at, created_at
@@ -264,6 +267,7 @@ export async function listLeads(): Promise<AdminLead[]> {
     token: String(r.token), name: String(r.name), phone: String(r.phone), town: String(r.town),
     homeType: (r.home_type as string | null) ?? null,
     locationText: (r.location_text as string | null) ?? null,
+    geoAddress: (r.geo_address as string | null) ?? null,
     lat: r.lat == null ? null : Number(r.lat),
     lng: r.lng == null ? null : Number(r.lng),
     availability: (r.availability as string | null) ?? null,

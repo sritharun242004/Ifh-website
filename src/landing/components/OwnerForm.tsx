@@ -82,6 +82,8 @@ async function post<T>(url: string, body: unknown): Promise<{ ok: true; data: T 
   }
 }
 
+const NO_ADDRESS: GeoAddress = { street: "", area: "", city: "", district: "", state: "", pincode: "" };
+
 export function OwnerForm() {
   const { left, refresh } = useSeats();
   const waitlist = left === 0;
@@ -190,7 +192,8 @@ export function OwnerForm() {
   const lookUpAddress = async (lat: number, lng: number) => {
     try {
       const res = await fetch(`/api/geo/reverse?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}`);
-      if (!res.ok) return;
+      // Nothing found: still open the card, empty, so the owner can type the address in.
+      if (!res.ok) return setAddr(NO_ADDRESS);
       const a = (await res.json()) as GeoAddress;
       setAddr(a);
       setS2((v) => ({ ...v, geoAddress: addressLine(a) }));
@@ -201,8 +204,16 @@ export function OwnerForm() {
       setS1((v) => ({ ...v, town: v.town || town || "", area: v.area || area }));
       setE1((e) => ({ ...e, ...(town ? { town: undefined } : {}), ...(area ? { area: undefined } : {}) }));
     } catch {
-      /* the pin is still saved; the address is a nice-to-have */
+      setAddr(NO_ADDRESS); // the pin is still saved; the owner fills the address in by hand
     }
+  };
+
+  /** The owner corrects one line of the found address. */
+  const editAddr = (k: keyof GeoAddress, v: string) => {
+    if (!addr) return;
+    const next = { ...addr, [k]: k === "pincode" ? v.replace(/\D/g, "").slice(0, 6) : v };
+    setAddr(next);
+    setS2((p) => ({ ...p, geoAddress: addressLine(next) }));
   };
 
   const addPhotos = async (files: FileList | null) => {
@@ -430,25 +441,31 @@ export function OwnerForm() {
             {loc === "added" && addr && (
               <div className="geo-card" aria-live="polite">
                 <p className="geo-card-title">{F.location.found}</p>
-                <dl className="geo-grid">
+                <div className="geo-grid">
                   {(
                     [
-                      ["street", F.location.street],
-                      ["area", F.location.area],
-                      ["city", F.location.city],
-                      ["district", F.location.district],
-                      ["state", F.location.state],
-                      ["pincode", F.location.pincode],
+                      ["street", F.location.street, "address-line1"],
+                      ["area", F.location.area, "address-level3"],
+                      ["city", F.location.city, "address-level2"],
+                      ["district", F.location.district, "off"],
+                      ["state", F.location.state, "address-level1"],
+                      ["pincode", F.location.pincode, "postal-code"],
                     ] as const
-                  )
-                    .filter(([k]) => addr[k])
-                    .map(([k, label]) => (
-                      <div key={k} className={k === "street" ? "geo-wide" : undefined}>
-                        <dt>{label}</dt>
-                        <dd>{addr[k]}</dd>
-                      </div>
-                    ))}
-                </dl>
+                  ).map(([k, label, auto]) => (
+                    <div key={k} className={k === "street" ? "geo-wide" : undefined}>
+                      <label htmlFor={ids(`geo-${k}`)}>{label}</label>
+                      <input
+                        id={ids(`geo-${k}`)}
+                        type="text"
+                        autoComplete={auto}
+                        inputMode={k === "pincode" ? "numeric" : undefined}
+                        maxLength={k === "pincode" ? undefined : 120 /* PIN: trimmed to 6 digits in editAddr */}
+                        value={addr[k]}
+                        onChange={(e) => editAddr(k, e.target.value)}
+                      />
+                    </div>
+                  ))}
+                </div>
                 <p className="geo-note">{F.location.note}</p>
               </div>
             )}

@@ -1476,18 +1476,18 @@ a {
 .geo-grid .geo-wide {
   grid-column: 1 / -1;
 }
-.geo-grid dt {
+.geo-grid label {
+  display: block;
+  margin: 0 0 4px;
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
 }
-.geo-grid dd {
-  margin: 2px 0 0;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
+.field .geo-grid input[type="text"] {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 16px; /* ≥16px: no iOS zoom */
 }
 .geo-note {
   margin: 10px 0 0;

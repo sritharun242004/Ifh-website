@@ -56,7 +56,7 @@ async function ensureTable(sql: Sql) {
     `CREATE TABLE IF NOT EXISTS ${TABLE} (
        id          UUID PRIMARY KEY,
        visitor_id  UUID NOT NULL,
-       returning   BOOLEAN NOT NULL DEFAULT false,
+       is_returning BOOLEAN NOT NULL DEFAULT false,
        started_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
        last_seen   TIMESTAMPTZ NOT NULL DEFAULT now(),
        path        TEXT NOT NULL,
@@ -160,7 +160,7 @@ export async function saveVisit(v: VisitIn) {
   }
   await ensureTable(sql);
   await sql.query(
-    `INSERT INTO ${TABLE} AS t (id, visitor_id, returning, path, mode, source, medium, campaign, referrer, utm, device,
+    `INSERT INTO ${TABLE} AS t (id, visitor_id, is_returning, path, mode, source, medium, campaign, referrer, utm, device,
                                active_ms, max_scroll, sections, reached, events)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, $13, $14::jsonb, $15::jsonb, $16::jsonb)
      ON CONFLICT (id) DO UPDATE SET
@@ -182,17 +182,17 @@ async function rows(days: number): Promise<Row[]> {
   if (!sql) return [...mem.values()].filter((r) => +new Date(r.startedAt) >= since);
   await ensureTable(sql);
   const out = (await sql.query(
-    `SELECT started_at, visitor_id, returning, mode, source, medium, campaign, referrer, device,
+    `SELECT started_at, visitor_id, is_returning, mode, source, medium, campaign, referrer, device,
             active_ms, max_scroll, sections, reached, events
        FROM ${TABLE}
-      WHERE started_at >= now() - ($1 || ' days')::interval
+      WHERE started_at >= now() - make_interval(days => $1::int)
       ORDER BY started_at
       LIMIT 200000`,
-    [String(days)],
+    [days],
   )) as Record<string, unknown>[];
   return out.map((r) => ({
     startedAt: new Date(r.started_at as string).toISOString(),
-    visitor: String(r.visitor_id), returning: Boolean(r.returning), mode: String(r.mode),
+    visitor: String(r.visitor_id), returning: Boolean(r.is_returning), mode: String(r.mode),
     source: String(r.source), medium: String(r.medium), campaign: String(r.campaign ?? ""), referrer: String(r.referrer ?? ""),
     device: String(r.device), activeMs: Number(r.active_ms), maxScroll: Number(r.max_scroll),
     sections: (r.sections ?? {}) as Row["sections"], reached: (r.reached ?? []) as SectionId[], events: (r.events ?? {}) as Row["events"],

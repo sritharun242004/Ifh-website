@@ -32,12 +32,12 @@ export const copy = {
     points: ["Verified owners and tenants", "Your number stays hidden"],
     /** The CTA under the question picker, per side. */
     picker: {
-      owner: { cta: "Free-ah post pannunga" },
-      tenant: { cta: "Requirement post pannunga", meta: "Broker fee ₹0" },
+      owner: { cta: "List your house for free" },
+      tenant: { cta: "Tell us what you need", meta: "Broker fee ₹0" },
     },
     /** Owner | Tenant switch labels (same words as the form's switch). */
     switchLabel: "I am a",
-    cta: "Free-ah Post Pannunga",
+    cta: "List your house for free",
     counterLabel: "free spots left",
     counterGone: "All 500 free spots taken",
     counterUnavailable: "First 500 owners free",

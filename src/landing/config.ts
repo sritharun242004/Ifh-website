@@ -6,7 +6,18 @@ export const config = {
   seatTotal: 500,
 
   /** Town options for the form (keep "Other" last). */
-  towns: ["Tenkasi", "Tirunelveli", "Kanyakumari", "Nagercoil", "Thoothukudi", "Other"],
+  /** All 38 districts of Tamil Nadu, A–Z: the town / district picker in both forms. */
+  districts: [
+    "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri",
+    "Dindigul", "Erode", "Kallakurichi", "Kancheepuram", "Kanyakumari", "Karur",
+    "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris",
+    "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga",
+    "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli",
+    "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore",
+    "Viluppuram", "Virudhunagar",
+  ],
+  /** Where we're launching: listed first in the picker. */
+  launchDistricts: ["Tenkasi", "Tirunelveli", "Kanyakumari", "Thoothukudi"],
 
   /** WhatsApp number for the help link and "Open WhatsApp" button: country code + number, digits only.
    *  TODO(Madhan): replace with the real iFindHouse business number. */

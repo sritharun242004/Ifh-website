@@ -1,3 +1,5 @@
+import { config } from "@/landing/config";
+
 /* The address found for the owner's "Use my location" pin (Mapbox reverse geocoding). */
 export type GeoAddress = {
   street: string;
@@ -65,4 +67,34 @@ export function bestPosition(ms = 15000, goodEnoughM = 50): Promise<GeolocationP
     );
     const timer = setTimeout(finish, ms);
   });
+}
+
+/** Other spellings map providers and people use for Tamil Nadu districts (letters only, lower case). */
+const DISTRICT_ALIASES: Record<string, string> = {
+  kanniyakumari: "Kanyakumari", kanyakumari: "Kanyakumari", nagercoil: "Kanyakumari",
+  thoothukkudi: "Thoothukudi", tuticorin: "Thoothukudi", tuticurin: "Thoothukudi",
+  tiruchirapalli: "Tiruchirappalli", tiruchchirappalli: "Tiruchirappalli", trichy: "Tiruchirappalli", tiruchi: "Tiruchirappalli",
+  villupuram: "Viluppuram", vilupuram: "Viluppuram", kanchipuram: "Kancheepuram", kanchi: "Kancheepuram",
+  thenilgiris: "Nilgiris", nilgiri: "Nilgiris", ooty: "Nilgiris", tirupattur: "Tirupathur",
+  thiruvallur: "Tiruvallur", thiruvarur: "Tiruvarur", thiruvannamalai: "Tiruvannamalai", tiruvanamalai: "Tiruvannamalai",
+  thirunelveli: "Tirunelveli", nellai: "Tirunelveli", thirupur: "Tiruppur", tirupur: "Tiruppur",
+  sivagangai: "Sivaganga", pudukottai: "Pudukkottai", ramnad: "Ramanathapuram", kodaikanal: "Dindigul",
+  chengalpet: "Chengalpattu", chengalput: "Chengalpattu", madras: "Chennai", kovai: "Coimbatore",
+  thanjavore: "Thanjavur", tanjore: "Thanjavur", mayavaram: "Mayiladuthurai", kallakkurichi: "Kallakurichi",
+};
+
+/** "Kanniyakumari district" / "Tuticorin" -> the picker's district name, or "" if none fits. */
+export function matchDistrict(name: string): string {
+  const key = name.toLowerCase().replace(/district/g, "").replace(/[^a-z]/g, "");
+  if (!key) return "";
+  return config.districts.find((d) => d.toLowerCase() === key) ?? DISTRICT_ALIASES[key] ?? "";
+}
+
+/** Picker search: districts whose name, or another spelling of it ("Tuticorin", "Trichy"), contains the query. */
+export function searchDistricts(query: string): string[] {
+  const q = query.toLowerCase().replace(/[^a-z]/g, "");
+  if (!q) return [];
+  const hits = new Set<string>(config.districts.filter((d) => d.toLowerCase().includes(q)));
+  for (const [alias, d] of Object.entries(DISTRICT_ALIASES)) if (alias.includes(q)) hits.add(d);
+  return config.districts.filter((d) => hits.has(d)); // keep A–Z order
 }

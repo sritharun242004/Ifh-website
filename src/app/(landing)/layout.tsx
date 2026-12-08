@@ -22,9 +22,7 @@ const structuredData = {
       image: `${SITE_URL}/icon.png`,
       description: copy.meta.description,
       slogan: "Namma Ooru App",
-      areaServed: config.towns
-        .filter((t) => t !== "Other")
-        .map((name) => ({ "@type": "City", name })),
+      areaServed: config.launchDistricts.map((name) => ({ "@type": "AdministrativeArea", name: `${name} district` })),
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",

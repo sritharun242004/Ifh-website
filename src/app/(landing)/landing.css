@@ -1438,6 +1438,77 @@ a {
   color: var(--pine);
 }
 
+/* District sheet: fixed height so the list scrolls under a pinned search box. */
+.sheet-tall[open] {
+  display: flex;
+  height: min(85svh, 720px);
+}
+.sheet-tall .sheet-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  padding-bottom: 0;
+}
+.sheet-search {
+  position: relative;
+  display: block;
+  margin: 4px 0 10px;
+}
+.sheet-search svg {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.sheet-search input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px 0 46px;
+  border: 1.5px solid #cfd8d5;
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px; /* ≥16px: no iOS zoom */
+}
+.sheet-search input::placeholder {
+  color: #637270;
+}
+.sheet-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; /* the browser's blue ×: off-palette; deleting the text clears it */
+}
+.sheet-search input:focus {
+  outline: none;
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px rgba(20, 69, 59, 0.18);
+}
+.sheet-scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter) calc(16px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-group {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.sheet-group:first-child {
+  margin-top: 4px;
+}
+.sheet-empty {
+  padding: 18px 2px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
 /* Use my location */
 .loc-btn {
   display: inline-flex;

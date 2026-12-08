@@ -23,6 +23,7 @@ import {
   type TenantReq,
 } from "@/landing/lib/validate";
 import { ChoiceChips, DateField, MultiChips, NotesField } from "./FormFields";
+import { DistrictPicker } from "./DistrictPicker";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
 import { SheetSelect } from "./SheetSelect";
@@ -74,7 +75,6 @@ export function TenantForm() {
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState<Done | null>(null);
   const [honeypot, setHoneypot] = useState("");
-  const townSheet = useRef<HTMLDialogElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const [today, setToday] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
@@ -243,57 +243,15 @@ export function TenantForm() {
             {errOf("phone")}
           </div>
 
-          <div className="field">
-            <span className="label" id={ids("town-label")}>
-              {F.town.label}
-            </span>
-            <button
-              type="button"
-              id={ids("town")}
-              className={`select-btn${f.town ? "" : " is-empty"}${err.town ? " is-invalid" : ""}`}
-              aria-labelledby={`${ids("town-label")} ${ids("town")}`}
-              aria-haspopup="dialog"
-              aria-describedby={err.town ? ids("town-err") : undefined}
-              onClick={() => townSheet.current?.showModal()}
-            >
-              <span>{f.town || F.town.placeholder}</span>
-              <Chevron />
-            </button>
-            {errOf("town")}
-          </div>
-
-          <dialog
-            ref={townSheet}
-            className="sheet"
-            aria-labelledby={ids("sheet-title")}
-            onClick={(e) => e.target === e.currentTarget && townSheet.current?.close()}
-          >
-            <div className="sheet-inner">
-              <span className="sheet-grip" aria-hidden="true" />
-              <p className="sheet-title" id={ids("sheet-title")}>
-                {F.town.sheetTitle}
-              </p>
-              <div className="sheet-options" role="radiogroup" aria-labelledby={ids("sheet-title")}>
-                {config.towns.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    role="radio"
-                    aria-checked={f.town === t}
-                    className="sheet-option"
-                    onClick={() => {
-                      set("town", t);
-                      townSheet.current?.close();
-                      document.getElementById(ids("town"))?.focus();
-                    }}
-                  >
-                    {t}
-                    {f.town === t && <Check />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </dialog>
+          <DistrictPicker
+            id={ids("town")}
+            label={F.town.label}
+            placeholder={F.town.placeholder}
+            sheetTitle={F.town.sheetTitle}
+            value={f.town}
+            error={err.town}
+            onChange={(d) => set("town", d)}
+          />
 
           <div className="field">
             <label htmlFor={ids("area")}>

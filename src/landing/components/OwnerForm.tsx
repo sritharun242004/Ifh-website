@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { compressImage } from "@/landing/lib/compressImage";
-import { addressLine, bestPosition, kmBetween, MAX_ACCURACY_M, MAX_TOWN_KM, TOWN_CENTRES, type GeoAddress } from "@/landing/lib/geo";
+import { addressLine, bestPosition, matchDistrict, kmBetween, MAX_ACCURACY_M, MAX_TOWN_KM, TOWN_CENTRES, type GeoAddress } from "@/landing/lib/geo";
 import { trackEvent } from "@/landing/lib/analytics";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
@@ -25,6 +25,7 @@ import {
   type Step2,
 } from "@/landing/lib/validate";
 import { ChoiceChips, DateField, MultiChips, NotesField } from "./FormFields";
+import { DistrictPicker } from "./DistrictPicker";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
 import { SheetSelect } from "./SheetSelect";
@@ -133,7 +134,6 @@ export function OwnerForm() {
 
   const stepHeading = useRef<HTMLParagraphElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
-  const townSheet = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [honeypot, setHoneypot] = useState("");
 
@@ -213,9 +213,7 @@ export function OwnerForm() {
       const a = (await res.json()) as GeoAddress;
       setAddr(a);
       setS2((v) => ({ ...v, geoAddress: addressLine(a) }));
-      const town = (config.towns as readonly string[]).find(
-        (t) => t !== "Other" && [a.city, a.district].some((x) => x.toLowerCase() === t.toLowerCase()),
-      );
+      const town = matchDistrict(a.district) || matchDistrict(a.city);
       const area = a.area || a.street;
       setS1((v) => ({ ...v, town: v.town || town || "", area: v.area || area }));
       setE1((e) => ({ ...e, ...(town ? { town: undefined } : {}), ...(area ? { area: undefined } : {}) }));
@@ -377,58 +375,18 @@ export function OwnerForm() {
             {e1.phone && <p className="err" id={ids("phone-err")}>{e1.phone}</p>}
           </div>
 
-          <div className="field">
-            <span className="label" id={ids("town-label")}>
-              {F.town.label}
-            </span>
-            <button
-              type="button"
-              id={ids("town")}
-              className={`select-btn${s1.town ? "" : " is-empty"}${e1.town ? " is-invalid" : ""}`}
-              aria-labelledby={`${ids("town-label")} ${ids("town")}`}
-              aria-haspopup="dialog"
-              aria-describedby={e1.town ? ids("town-err") : undefined}
-              onClick={() => townSheet.current?.showModal()}
-            >
-              <span>{s1.town || F.town.placeholder}</span>
-              <Chevron />
-            </button>
-            {e1.town && <p className="err" id={ids("town-err")}>{e1.town}</p>}
-          </div>
-
-          <dialog
-            ref={townSheet}
-            className="sheet"
-            aria-labelledby={ids("sheet-title")}
-            onClick={(e) => e.target === e.currentTarget && townSheet.current?.close()}
-          >
-            <div className="sheet-inner">
-              <span className="sheet-grip" aria-hidden="true" />
-              <p className="sheet-title" id={ids("sheet-title")}>
-                {F.town.sheetTitle}
-              </p>
-              <div className="sheet-options" role="radiogroup" aria-labelledby={ids("sheet-title")}>
-                {config.towns.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    role="radio"
-                    aria-checked={s1.town === t}
-                    className="sheet-option"
-                    onClick={() => {
-                      setS1({ ...s1, town: t });
-                      setE1({ ...e1, town: undefined });
-                      townSheet.current?.close();
-                      document.getElementById(ids("town"))?.focus();
-                    }}
-                  >
-                    {t}
-                    {s1.town === t && <Check />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </dialog>
+          <DistrictPicker
+            id={ids("town")}
+            label={F.town.label}
+            placeholder={F.town.placeholder}
+            sheetTitle={F.town.sheetTitle}
+            value={s1.town}
+            error={e1.town}
+            onChange={(d) => {
+              setS1({ ...s1, town: d });
+              setE1({ ...e1, town: undefined });
+            }}
+          />
 
           <div className="field">
             <label htmlFor={ids("area")}>{F.area.label}</label>

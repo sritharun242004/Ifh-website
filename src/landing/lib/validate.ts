@@ -106,7 +106,7 @@ export function validateStep1(input: Partial<Record<keyof Step1, unknown>>) {
   if (name.length < 2) errors.name = E.name;
   if (phone.length !== 10) errors.phone = E.phone;
   else if (!/^[6-9]/.test(phone)) errors.phone = E.phoneStart;
-  if (!(config.towns as readonly string[]).includes(town)) errors.town = E.town;
+  if (!(config.districts as readonly string[]).includes(town)) errors.town = E.town;
   if (area.length < 2) errors.area = E.area;
   return { data: { name, phone, town, area } as Step1, errors };
 }

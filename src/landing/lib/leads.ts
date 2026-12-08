@@ -290,6 +290,18 @@ export async function listLeads(): Promise<AdminLead[]> {
 }
 
 /** Move a lead to a different board column. Returns false if the token is unknown. */
+/** Admin: permanently remove an owner sign-up (test records). Frees its spot in the counter. */
+export async function deleteLead(token: string): Promise<boolean> {
+  const sql = db();
+  if (!sql) {
+    const key = [...mem.entries()].find(([, l]) => l.token === token)?.[0];
+    return key !== undefined && mem.delete(key);
+  }
+  await ensureTable(sql);
+  const rows = (await sql.query(`DELETE FROM ${TABLE} WHERE token = $1 RETURNING token`, [token])) as unknown[];
+  return rows.length > 0;
+}
+
 export async function setLeadStatus(token: string, status: LeadStatus): Promise<boolean> {
   const sql = db();
   if (!sql) {

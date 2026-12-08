@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { MapPin, MessageCircle, Phone, X } from "lucide-react";
+import DeleteRecord from "./DeleteRecord";
 import { fmtDate } from "./status";
 import { budgetText, moveText, sourceText, TENANT_STAGES, tenantStage, whoText, type Tenant, type TenantStatus } from "./tenantMeta";
 
@@ -9,10 +10,12 @@ export default function TenantDrawer({
   tenant: t,
   onClose,
   onMove,
+  onDelete,
 }: {
   tenant: Tenant;
   onClose: () => void;
   onMove: (t: Tenant, status: TenantStatus) => void;
+  onDelete: (t: Tenant) => Promise<void>;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -142,6 +145,8 @@ export default function TenantDrawer({
               ))}
             </div>
           </div>
+
+          <DeleteRecord name={t.name} onDelete={() => onDelete(t)} />
         </div>
       </aside>
     </>

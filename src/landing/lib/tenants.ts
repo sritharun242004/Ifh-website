@@ -177,6 +177,19 @@ export async function listTenants(): Promise<TenantRow[]> {
   }));
 }
 
+/** Admin: permanently remove a tenant requirement (test records). */
+export async function deleteTenant(token: string): Promise<boolean> {
+  const sql = db();
+  if (!sql) {
+    noDb();
+    const key = [...mem.entries()].find(([, r]) => r.token === token)?.[0];
+    return key !== undefined && mem.delete(key);
+  }
+  await ensureTable(sql);
+  const rows = (await sql.query(`DELETE FROM ${TABLE} WHERE token = $1 RETURNING token`, [token])) as unknown[];
+  return rows.length > 0;
+}
+
 export async function setTenantStatus(token: string, status: TenantStatus): Promise<boolean> {
   const sql = db();
   if (!sql) {

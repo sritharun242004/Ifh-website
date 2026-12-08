@@ -298,6 +298,27 @@ export default function Board() {
     });
   }
 
+  // Permanently delete (test records): the panel closes and the card leaves the board.
+  async function remove(token: string) {
+    const res = await fetch("/api/admin/leads", {
+      method: "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (!res.ok && res.status !== 404) throw new Error(res.status === 401 ? "signed out" : "network error");
+    const name = byId?.[token]?.name ?? "Record";
+    setSelected(null);
+    setById((prev) => {
+      if (!prev) return prev;
+      const { [token]: _gone, ...rest } = prev;
+      return rest;
+    });
+    setCols((prev) =>
+      prev ? (Object.fromEntries(STATUSES.map((s) => [s.id, prev[s.id].filter((t) => t !== token)])) as Columns) : prev,
+    );
+    setToast(`Deleted ${name}.`);
+  }
+
   const open = (lead: Lead) => {
     if (Date.now() - lastDragEnd.current < 150) return;
     setSelected(lead.token);
@@ -375,7 +396,7 @@ export default function Board() {
       )}
 
       {selected && byId?.[selected] && (
-        <LeadDrawer lead={byId[selected]} onClose={() => setSelected(null)} onMove={moveTo} />
+        <LeadDrawer lead={byId[selected]} onClose={() => setSelected(null)} onMove={moveTo} onDelete={remove} />
       )}
 
       {toast && (

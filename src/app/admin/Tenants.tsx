@@ -78,6 +78,18 @@ export default function Tenants() {
     }
   };
 
+  // Permanently delete (test records): the panel closes and the tenant leaves the board / list.
+  const remove = async (t: Tenant) => {
+    const res = await fetch("/api/admin/tenants", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: t.token }),
+    });
+    if (!res.ok && res.status !== 404) throw new Error(res.status === 401 ? "signed out" : "network error");
+    setSelected(null);
+    setRows((rs) => rs?.filter((r) => r.token !== t.token) ?? null);
+  };
+
   const exportCsv = () => {
     const head = ["Received", "Name", "Phone", "Town", "Area", "Tenant type", "Looking for", "Budget", "Move-in", "Occupants", "Nearby facilities", "Other requirements", "WhatsApp OK", "Status", "Source"];
     const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
@@ -254,6 +266,7 @@ export default function Tenants() {
           tenant={rows.find((r) => r.token === selected)!}
           onClose={() => setSelected(null)}
           onMove={(r, to) => void setStatus(r.token, to)}
+          onDelete={remove}
         />
       )}
     </>

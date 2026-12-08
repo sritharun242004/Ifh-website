@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { Camera, MapPin, MessageCircle, Phone, X } from "lucide-react";
+import DeleteRecord from "./DeleteRecord";
 import { fmtDate, intl, pretty, STATUSES, statusMeta, type Lead, type StatusId } from "./status";
 
 /** "2026-12-24" -> "24 Dec 2026" */
@@ -11,10 +12,12 @@ export default function LeadDrawer({
   lead,
   onClose,
   onMove,
+  onDelete,
 }: {
   lead: Lead;
   onClose: () => void;
   onMove: (token: string, status: StatusId) => void;
+  onDelete: (token: string) => Promise<void>;
 }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -189,6 +192,8 @@ export default function LeadDrawer({
               </p>
             )}
           </div>
+
+          <DeleteRecord name={lead.name} onDelete={() => onDelete(lead.token)} />
         </div>
       </aside>
     </>

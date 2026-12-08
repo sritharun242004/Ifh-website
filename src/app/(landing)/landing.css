@@ -2234,10 +2234,10 @@ a {
   box-shadow: 0 0 0 3px rgba(20, 69, 59, 0.18);
 }
 /* The date picker under "Specific date" sits tucked under its chips. */
+/* The date box under a "Specific date" chip: same left edge as every other field, with room
+   below the chips so the selected chip never touches its label. */
 .field.field-sub {
-  margin-top: -6px;
-  padding-left: 12px;
-  border-left: 3px solid var(--pine-tint);
+  margin-top: 12px;
 }
 
 /* ==========================================================================

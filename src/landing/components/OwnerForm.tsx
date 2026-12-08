@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { config } from "@/landing/config";
 import { copy } from "@/landing/copy";
 import { compressImage } from "@/landing/lib/compressImage";
-import { addressLine, type GeoAddress } from "@/landing/lib/geo";
+import { addressLine, bestPosition, kmBetween, MAX_ACCURACY_M, MAX_TOWN_KM, TOWN_CENTRES, type GeoAddress } from "@/landing/lib/geo";
 import { newEventId, track, trackCustom } from "@/landing/lib/pixel";
 import {
   cleanPhone,
@@ -109,6 +109,7 @@ export function OwnerForm() {
     notes: "",
     lat: null,
     lng: null,
+    geoAccuracy: null,
     geoAddress: "",
     waConsent: false,
   });
@@ -121,7 +122,9 @@ export function OwnerForm() {
   const [today, setToday] = useState("");
   useEffect(() => setToday(todayIST()), []);
   const [e2, setE2] = useState<Errors<Step2>>({});
-  const [loc, setLoc] = useState<"idle" | "locating" | "added" | "denied">("idle");
+  const [loc, setLoc] = useState<"idle" | "locating" | "added" | "denied" | "nofix" | "rough" | "far">("idle");
+  // Why the last reading was refused: how rough it was (km), or how far from the chosen town (km).
+  const [locKm, setLocKm] = useState(0);
   // The address Mapbox found for the pin (null while looking it up, or if nothing came back).
   const [addr, setAddr] = useState<GeoAddress | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -175,17 +178,27 @@ export function OwnerForm() {
       return;
     }
     setLoc("locating");
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude: lat, longitude: lng } = pos.coords;
-        setS2((v) => ({ ...v, lat, lng, geoAddress: "" }));
+    setAddr(null);
+    setS2((v) => ({ ...v, lat: null, lng: null, geoAccuracy: null, geoAddress: "" }));
+    bestPosition()
+      .then((pos) => {
+        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+        // A network / IP guess can be hundreds of km out (Tenkasi reported as Cuddalore): refuse it.
+        if (accuracy > MAX_ACCURACY_M) {
+          setLocKm(Math.max(2, Math.round(accuracy / 1000)));
+          return setLoc("rough");
+        }
+        const centre = TOWN_CENTRES[s1.town];
+        const km = centre ? kmBetween(centre, [lat, lng]) : 0;
+        if (km > MAX_TOWN_KM) {
+          setLocKm(Math.round(km));
+          return setLoc("far");
+        }
+        setS2((v) => ({ ...v, lat, lng, geoAccuracy: Math.round(accuracy), geoAddress: "" }));
         setLoc("added");
-        setAddr(null);
         lookUpAddress(lat, lng);
-      },
-      () => setLoc("denied"),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
-    );
+      })
+      .catch((err: GeolocationPositionError | Error) => setLoc("code" in err && err.code === 1 ? "denied" : "nofix"));
   };
 
   /** Pin -> street, area, city, district, state, PIN. Fills the town / area boxes only if empty. */
@@ -434,10 +447,14 @@ export function OwnerForm() {
               disabled={loc === "locating"}
             >
               <PinIcon />
-              {loc === "locating" ? F.location.locating : loc === "added" ? F.location.added : F.location.useMine}
+              {loc === "locating" ? F.location.locating : loc === "added" ? F.location.added : loc === "rough" || loc === "far" || loc === "nofix" ? F.location.retry : F.location.useMine}
               {loc === "added" && <Check />}
             </button>
+            {loc === "idle" && <p className="hint">{F.location.atProperty}</p>}
             {loc === "denied" && <p className="hint">{F.location.denied}</p>}
+            {loc === "nofix" && <p className="hint hint-warn">{F.location.noFix}</p>}
+            {loc === "rough" && <p className="hint hint-warn">{F.location.rough(locKm)}</p>}
+            {loc === "far" && <p className="hint hint-warn">{F.location.far(locKm, s1.town)}</p>}
             {loc === "added" && addr && (
               <div className="geo-card" aria-live="polite">
                 <p className="geo-card-title">{F.location.found}</p>

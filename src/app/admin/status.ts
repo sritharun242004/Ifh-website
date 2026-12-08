@@ -17,6 +17,7 @@ export type Lead = {
   homeType?: string | null;
   locationText: string | null;
   geoAddress: string | null;
+  geoAccuracy?: number | null;
   lat: number | null;
   lng: number | null;
   availability: string | null;

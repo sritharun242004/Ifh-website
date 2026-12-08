@@ -137,7 +137,14 @@ export const copy = {
     step2Title: "Property information",
     location: {
       useMine: "Use my location",
-      locating: "Finding you...",
+      locating: "Getting exact location...",
+      retry: "Try again",
+      noFix: "Couldn't get a GPS fix. Move near a window or outside and try again, or type the area.",
+      atProperty: "Use this while you're at the property.",
+      rough: (km: number) =>
+        `Your phone gave only a rough location (about ${km} km off). Turn on GPS / precise location and try again, or type the area.`,
+      far: (km: number, town: string) =>
+        `That location is about ${km} km from ${town}. Use this while you're at the property, or type the area.`,
       added: "Location added",
       denied: "Location not allowed. Type the area instead.",
       found: "Your property address",

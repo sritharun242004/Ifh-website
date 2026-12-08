@@ -1333,6 +1333,9 @@ a {
   color: var(--muted);
   font-size: 14px;
 }
+.hint.hint-warn {
+  color: #8a4b00; /* 6.2:1 on white */
+}
 .hp {
   position: absolute;
   left: -9999px;

@@ -85,6 +85,7 @@ export default function LeadDrawer({
                     <a href={`https://www.google.com/maps?q=${lead.lat},${lead.lng}`} target="_blank" rel="noopener noreferrer">
                       <MapPin size={12} style={{ verticalAlign: -2 }} /> Open in Maps
                     </a>
+                    {lead.geoAccuracy != null && <span className="muted"> · GPS ±{lead.geoAccuracy} m</span>}
                   </>
                 )}
               </dd>

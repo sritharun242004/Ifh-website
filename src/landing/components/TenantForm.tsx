@@ -23,6 +23,10 @@ import {
   type TenantReq,
 } from "@/landing/lib/validate";
 import { ChoiceChips, DateField, MultiChips, NotesField } from "./FormFields";
+import { AreaTags } from "@/landing/v2/AreaTags";
+import { v2 } from "@/landing/v2/copy";
+import { TenantPosted, type TenantPostedData } from "@/landing/v2/Posted";
+import { useVariant } from "@/landing/v2/VariantContext";
 import { DistrictPicker } from "./DistrictPicker";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
@@ -32,7 +36,7 @@ const F = copy.tenant.form;
 /** Step label, Next and Back are shared with the owner form. */
 const S = copy.form;
 type Form = Omit<TenantReq, "budget">;
-type Done = { name: string; consent: boolean; updated: boolean };
+type Done = { name: string; consent: boolean; updated: boolean; post: TenantPostedData };
 
 /** UTM params + fbclid from the landing URL. */
 function readTracking() {
@@ -74,6 +78,7 @@ export function TenantForm() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const [done, setDone] = useState<Done | null>(null);
+  const variant = useVariant();
   const [honeypot, setHoneypot] = useState("");
   const successRef = useRef<HTMLDivElement>(null);
   const [today, setToday] = useState("");
@@ -151,9 +156,25 @@ export function TenantForm() {
     }
     track("Lead", { content_name: "tenant_requirement", town: data.town, bhk: data.bhk }, eventId);
     trackEvent("tenant_done");
-    setDone({ name: data.name, consent: data.waConsent, updated: !!body?.updated });
+    setDone({
+      name: data.name,
+      consent: data.waConsent,
+      updated: !!body?.updated,
+      post: {
+        name: data.name, town: data.town, area: data.area, tenantType: data.tenantType, bhk: data.bhk,
+        budgetRange: data.budgetRange, occupants: data.occupants, moveWhen: data.moveWhen, moveIn: data.moveIn,
+        updated: !!body?.updated,
+      },
+    });
   };
 
+  if (done && variant === "v2") {
+    return (
+      <div className="form-card success v2-success" ref={successRef} tabIndex={-1}>
+        <TenantPosted d={done.post} />
+      </div>
+    );
+  }
   if (done) {
     const wa = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(F.success.waText(done.name))}`;
     return (
@@ -253,24 +274,35 @@ export function TenantForm() {
             onChange={(d) => set("town", d)}
           />
 
-          <div className="field">
-            <label htmlFor={ids("area")}>
-              {F.area.label}
-            </label>
-            <input
+          {variant === "v2" ? (
+            <AreaTags
               id={ids("area")}
-              type="text"
-              autoComplete="address-level3"
-              placeholder={F.area.placeholder}
+              label={v2.tenantArea.label}
+              hint={v2.tenantArea.hint}
               value={f.area}
-              maxLength={120}
-              onChange={(e) => set("area", e.target.value)}
-              onBlur={() => f.area && check("area")}
-              aria-invalid={!!err.area}
-              aria-describedby={err.area ? ids("area-err") : undefined}
+              error={err.area}
+              onChange={(joined) => set("area", joined)}
             />
-            {errOf("area")}
-          </div>
+          ) : (
+            <div className="field">
+              <label htmlFor={ids("area")}>
+                {F.area.label}
+              </label>
+              <input
+                id={ids("area")}
+                type="text"
+                autoComplete="address-level3"
+                placeholder={F.area.placeholder}
+                value={f.area}
+                maxLength={120}
+                onChange={(e) => set("area", e.target.value)}
+                onBlur={() => f.area && check("area")}
+                aria-invalid={!!err.area}
+                aria-describedby={err.area ? ids("area-err") : undefined}
+              />
+              {errOf("area")}
+            </div>
+          )}
 
           <button className="btn-primary" type="submit">
             {S.next}

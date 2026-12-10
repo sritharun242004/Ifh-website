@@ -25,6 +25,8 @@ import {
   type Step2,
 } from "@/landing/lib/validate";
 import { ChoiceChips, DateField, MultiChips, NotesField } from "./FormFields";
+import { OwnerPosted, type OwnerPostedData } from "@/landing/v2/Posted";
+import { useVariant } from "@/landing/v2/VariantContext";
 import { DistrictPicker } from "./DistrictPicker";
 import { ArrowRight } from "./Icons";
 import { ModeToggle } from "./ModeToggle";
@@ -62,7 +64,7 @@ async function uploadPhotos(leadId: string | null, photos: Photo[]): Promise<str
     return [];
   }
 }
-type Done = { position: number; consent: boolean; name: string; waitlist: boolean };
+type Done = { position: number; consent: boolean; name: string; waitlist: boolean; post: OwnerPostedData };
 
 /** UTM params + fbclid from the landing URL (sent with step 1). */
 function readTracking() {
@@ -94,6 +96,7 @@ export function OwnerForm() {
 
   const [step, setStep] = useState<1 | 2>(1);
   const [done, setDone] = useState<Done | null>(null);
+  const variant = useVariant();
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
   const leadId = useRef<string | null>(null);
@@ -284,7 +287,19 @@ export function OwnerForm() {
     }
     track("Lead", { content_name: "owner_free_spot", town: s1.town }, eventId);
     trackEvent("owner_done");
-    setDone({ position: res.data.position, consent: data.waConsent, name: s1.name, waitlist: res.data.position > config.seatTotal });
+    const waitlist = res.data.position > config.seatTotal;
+    setDone({
+      position: res.data.position,
+      consent: data.waConsent,
+      name: s1.name,
+      waitlist,
+      post: {
+        name: s1.name, phone: s1.phone, town: s1.town, area: s1.area,
+        propertyType: data.propertyType, configuration: data.configuration, rentRange: data.rentRange,
+        tenantTypes: data.tenantTypes, availability: data.availability, availableDate: data.availableDate,
+        position: res.data.position, waitlist,
+      },
+    });
     refresh(); // the counter everywhere drops to the real new value
   };
 
@@ -297,6 +312,13 @@ export function OwnerForm() {
   }, [done]);
 
   /* ---------- success ---------- */
+  if (done && variant === "v2") {
+    return (
+      <div className="form-card success v2-success" ref={successRef} tabIndex={-1}>
+        <OwnerPosted d={done.post} />
+      </div>
+    );
+  }
   if (done) {
     const wa = `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(F.success.waText(done.name))}`;
     return (

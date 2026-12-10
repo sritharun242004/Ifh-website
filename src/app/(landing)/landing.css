@@ -2456,9 +2456,21 @@ a {
 @media (max-width: 1023px) {
   .privacy { height: 520svh; } /* 8 scroll stops: 4 categories x (tenant view, owner view) */
   .privacy-sticky { justify-content: flex-start; padding-top: clamp(24px, 4svh, 36px); }
-  /* One left edge for heading, pills and switch; the phone centred under them; even gaps. */
-  .privacy-sticky { gap: 14px; }
-  .pc-head { margin-bottom: 4px; }
+  /* Heading -> category pills -> phone -> view switch. One left edge for heading, pills and
+     switch; the phone centred; the switch sits under the phone so the top isn't two rows of controls. */
+  .privacy-sticky { gap: 0; }
+  .pc-head { order: 1; margin-bottom: 18px; }
+  .pc-cats { order: 2; margin-bottom: 22px; }
+  .pc-previews { order: 3; }
+  .pc-views { order: 4; position: relative; z-index: 1; margin-top: -34px; }
+  .pc-foot { order: 5; }
+  /* The listing fills ~80% of the phone: fade the empty bottom (and the frame) into the page
+     instead of showing a blank screen and a clipped shadow. */
+  .privacy .pc-preview .app-phone {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 97%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 97%);
+  }
   /* Pills run to the screen edge so a cut-off pill reads as "swipe for more"; the first pill
      still starts on the content edge, and pills snap into place. */
   .pc-cats {

@@ -2320,9 +2320,9 @@ a {
    Four categories; a tenant-view phone and an owner-view phone change together.
    ========================================================================== */
 .privacy-sticky { gap: clamp(8px, 1.4svh, 14px); }
-.privacy .h2 { text-align: left; }
+.privacy .h2 { text-align: left; line-height: 1.14; } /* two lines that breathe, not touch */
 .pc-head, .pc-cats, .pc-previews, .pc-foot { width: 100%; max-width: 440px; }
-.pc-sub { margin-top: 6px; color: #4f5d59; font-size: 15px; line-height: 1.45; }
+.pc-sub { margin-top: 16px; color: #4f5d59; font-size: 15px; line-height: 1.5; }
 
 .pc-cats {
   display: flex;
@@ -2455,7 +2455,8 @@ a {
 .pc-views { display: none; }
 @media (max-width: 1023px) {
   .privacy { height: 520svh; } /* 8 scroll stops: 4 categories x (tenant view, owner view) */
-  .privacy-sticky { justify-content: flex-start; padding-top: clamp(10px, 2svh, 20px); }
+  .privacy-sticky { justify-content: flex-start; padding-top: clamp(24px, 4svh, 36px); }
+  .pc-head { margin-bottom: 8px; } /* room between the heading and the category pills */
   .privacy .h2 { font-size: clamp(24px, 7vw, 34px); }
   .pc-sub { display: none; }
   .pc-views {
@@ -2484,7 +2485,7 @@ a {
   .pc-previews[data-view="0"] .pc-preview-owner,
   .pc-previews[data-view="1"] .pc-preview-tenant { opacity: 0; transform: translateX(16px) scale(0.98); pointer-events: none; }
   .pc-preview-label { display: none; }
-  .privacy .app-phone { --ph: min(calc(100svh - 350px), 500px); } /* as big as the screen allows */
+  .privacy .app-phone { --ph: min(calc(100svh - 380px), 500px); } /* as big as the screen allows */
 }
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
   .pc-preview { transition: none; }

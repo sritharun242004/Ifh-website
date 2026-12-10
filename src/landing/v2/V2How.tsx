@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -39,6 +39,28 @@ const STEP_ICON: Record<string, typeof Bell> = {
 
 /** Section 2: seven numbered steps, each with the app screen it describes. */
 export function V2How() {
+  const list = useRef<HTMLOListElement>(null);
+
+  // Scroll reveal: each step (card, then its phone, then the screen's rows) plays once as it
+  // comes into view. Content stays visible without JavaScript or with reduced motion.
+  useEffect(() => {
+    const ol = list.current;
+    if (!ol || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    ol.dataset.reveal = "on";
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          (e.target as HTMLElement).classList.add("is-in");
+          io.unobserve(e.target);
+        }
+      },
+      { threshold: 0.3, rootMargin: "0px 0px -8% 0px" },
+    );
+    ol.querySelectorAll(".v2-step").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <section id="how" className="v2-how" aria-labelledby="v2-how-h">
       <div className="v2-wrap">
@@ -46,7 +68,7 @@ export function V2How() {
           {W.title}
         </h2>
         <p className="v2-how-sub">{W.sub}</p>
-        <ol className="v2-steps">
+        <ol className="v2-steps" ref={list}>
           {W.steps.map((s, i) => {
             const Icon = STEP_ICON[s.id];
             return (

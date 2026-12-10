@@ -676,6 +676,47 @@
   font-weight: 700;
 }
 
+/* Scroll reveal (only once JS has armed it: data-reveal="on"). Card lifts in; the phone rises out of
+   the card's bottom edge; the screen's rows follow one by one. Transform + opacity only. */
+.v2-steps[data-reveal="on"] .v2-step {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 520ms var(--ease-out),
+    transform 620ms var(--ease-out);
+}
+.v2-steps[data-reveal="on"] .v2-phone {
+  transform: translateY(72%);
+  transition: transform 760ms var(--ease-out) 160ms;
+}
+.v2-steps[data-reveal="on"] .v2-phone-screen > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 360ms var(--ease-out);
+}
+.v2-steps[data-reveal="on"] .v2-step.is-in {
+  opacity: 1;
+  transform: none;
+}
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone {
+  transform: none;
+}
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > * {
+  opacity: 1;
+  transform: none;
+}
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(1) { transition-delay: 420ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(2) { transition-delay: 510ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(3) { transition-delay: 600ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(4) { transition-delay: 690ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(5) { transition-delay: 780ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(6) { transition-delay: 870ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(7) { transition-delay: 960ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(8) { transition-delay: 1050ms; }
+.v2-steps[data-reveal="on"] .v2-step.is-in .v2-phone-screen > :nth-child(9) { transition-delay: 1140ms; }
+
 /* ---------- Section 2 footer: Your Next Rental Connection Starts Here ---------- */
 .v2-start {
   padding: 30px 18px 22px;

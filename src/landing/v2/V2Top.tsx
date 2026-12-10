@@ -38,16 +38,17 @@ export function V2Top() {
   const openForm = useOpenForm();
   return (
     <section className="v2-top" aria-labelledby="v2-hero-h">
-      <div className="v2-wrap">
-        <h1 id="v2-hero-h" className="v2-hero-h">
-          <span>{H.lines[0]}</span>
-          <span className="is-pine">{H.lines[1]}</span>
-        </h1>
-        <p className="v2-hero-sub">{H.sub}</p>
-      </div>
-
-      <div className="v2-hero-photo">
-        <Image src="/landing/home-two-storey.jpg" alt={H.photoAlt} fill priority sizes="100vw" />
+      <div className="v2-hero">
+        <div className="v2-hero-text">
+          <h1 id="v2-hero-h" className="v2-hero-h">
+            <span>{H.lines[0]}</span>
+            <span className="is-pine">{H.lines[1]}</span>
+          </h1>
+          <p className="v2-hero-sub">{H.sub}</p>
+        </div>
+        <div className="v2-hero-photo">
+          <Image src="/landing/home-gate.jpg" alt={H.photoAlt} fill priority sizes="(min-width: 900px) 520px, 100vw" />
+        </div>
       </div>
 
       <div className="v2-wrap">

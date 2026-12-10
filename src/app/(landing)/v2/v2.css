@@ -1130,8 +1130,37 @@
     justify-self: center;
     width: calc(50% - 9px);
   }
+  /* Desktop hero: questions on the left, the photo as a rounded card on the right. */
+  .v2-top {
+    padding-top: clamp(40px, 6vh, 72px);
+  }
+  .v2-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    text-align: left;
+  }
+  .v2-hero-h {
+    font-size: clamp(34px, 3.3vw, 48px);
+  }
+  .v2-hero-sub {
+    font-size: 18px;
+  }
+  .v2-hero-sub {
+    margin-left: 0;
+  }
   .v2-hero-photo {
-    height: 340px;
+    height: clamp(300px, 34vw, 420px);
+    margin-top: 0;
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: var(--card-shadow);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .v2-step {
     min-height: 260px;

@@ -9,7 +9,7 @@ export const v2 = {
   hero: {
     lines: ["Veedu gaaliya irukka?", "Veedu thedureengala?"],
     sub: "Find rental properties or reach potential tenants directly, without brokerage commission.",
-    photoAlt: "A two-storey family house with a balcony and a gate",
+    photoAlt: "A white independent house behind a gate in a residential street",
     categoriesTitle: "What can you list or find on iFindHouse?",
     categories: [
       { id: "house", name: "Rental Houses", photo: "/landing/home-courtallam.jpg", alt: "An independent rental house with a gate" },

@@ -2456,20 +2456,32 @@ a {
 @media (max-width: 1023px) {
   .privacy { height: 520svh; } /* 8 scroll stops: 4 categories x (tenant view, owner view) */
   .privacy-sticky { justify-content: flex-start; padding-top: clamp(24px, 4svh, 36px); }
-  .pc-head { margin-bottom: 8px; } /* room between the heading and the category pills */
+  /* One left edge for heading, pills and switch; the phone centred under them; even gaps. */
+  .privacy-sticky { gap: 14px; }
+  .pc-head { margin-bottom: 4px; }
+  /* Pills run to the screen edge so a cut-off pill reads as "swipe for more"; the first pill
+     still starts on the content edge, and pills snap into place. */
+  .pc-cats {
+    width: 100vw;
+    max-width: none;
+    padding-inline: max(var(--gutter), calc((100vw - 440px) / 2));
+    scroll-padding-inline: max(var(--gutter), calc((100vw - 440px) / 2));
+    scroll-snap-type: x proximity;
+  }
+  .pc-cat { scroll-snap-align: start; }
   .privacy .h2 { font-size: clamp(24px, 7vw, 34px); }
   .pc-sub { display: none; }
   .pc-views {
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;
-    max-width: 300px;
+    max-width: 440px; /* same edges as the heading and pills */
     padding: 3px;
     border-radius: 999px;
     background: var(--pine-tint);
   }
   .pc-view {
-    min-height: 34px;
+    min-height: 38px;
     border: 0;
     border-radius: 999px;
     background: transparent;

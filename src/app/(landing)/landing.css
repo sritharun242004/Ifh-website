@@ -2458,9 +2458,10 @@ a {
   .privacy-sticky { justify-content: flex-start; padding-top: clamp(24px, 4svh, 36px); }
   /* Heading -> category pills -> phone -> view switch. One left edge for heading, pills and
      switch; the phone centred; the switch sits under the phone so the top isn't two rows of controls. */
-  .privacy-sticky { gap: 0; }
-  .pc-head { order: 1; margin-bottom: 18px; }
-  .pc-cats { order: 2; margin-bottom: 22px; }
+  .privacy-sticky { gap: 0; padding-top: clamp(28px, 5svh, 44px); }
+  .pc-head { order: 1; margin-bottom: 20px; }
+  .privacy .h2 { text-align: center; }
+  .pc-cats { order: 2; margin-bottom: 24px; }
   .pc-previews { order: 3; }
   .pc-views { order: 4; position: relative; z-index: 1; margin-top: -34px; }
   .pc-foot { order: 5; }
@@ -2471,16 +2472,24 @@ a {
     -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 97%);
     mask-image: linear-gradient(to bottom, #000 80%, transparent 97%);
   }
-  /* Pills run to the screen edge so a cut-off pill reads as "swipe for more"; the first pill
-     still starts on the content edge, and pills snap into place. */
+  /* The four categories as an even 2x2 grid of equal tiles: everything visible, nothing cut off,
+     centred on the same axis as the heading, phone and switch. */
   .pc-cats {
-    width: 100vw;
-    max-width: none;
-    padding-inline: max(var(--gutter), calc((100vw - 440px) / 2));
-    scroll-padding-inline: max(var(--gutter), calc((100vw - 440px) / 2));
-    scroll-snap-type: x proximity;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    overflow: visible;
   }
-  .pc-cat { scroll-snap-align: start; }
+  .pc-cat {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 58px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    text-align: center;
+    line-height: 1.2;
+  }
   .privacy .h2 { font-size: clamp(24px, 7vw, 34px); }
   .pc-sub { display: none; }
   .pc-views {
@@ -2509,7 +2518,7 @@ a {
   .pc-previews[data-view="0"] .pc-preview-owner,
   .pc-previews[data-view="1"] .pc-preview-tenant { opacity: 0; transform: translateX(16px) scale(0.98); pointer-events: none; }
   .pc-preview-label { display: none; }
-  .privacy .app-phone { --ph: min(calc(100svh - 380px), 500px); } /* as big as the screen allows */
+  .privacy .app-phone { --ph: min(calc(100svh - 430px), 500px); } /* as big as the screen allows */
 }
 @media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
   .pc-preview { transition: none; }

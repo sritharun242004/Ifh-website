@@ -48,6 +48,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Help centre", href: "/legacy#faq" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms & Conditions", href: "/terms" },
+      { label: "Delete your account", href: "/delete-account" },
     ],
   },
 ];

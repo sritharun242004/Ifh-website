@@ -85,9 +85,6 @@ export function V2Top() {
               {H.owner.cta}
               <ArrowRight aria-hidden="true" />
             </button>
-            <div className="v2-role-foot">
-              <ListingsLeft suffix={H.listingsLeft} className="is-center" />
-            </div>
           </article>
           <article className="v2-role">
             <h3>
@@ -101,10 +98,10 @@ export function V2Top() {
               {H.tenant.cta}
               <ArrowRight aria-hidden="true" />
             </button>
-            {/* same footer height as the owner card, so both buttons line up */}
-            <div className="v2-role-foot" aria-hidden="true" />
           </article>
         </div>
+        {/* one shared counter under both cards, so the two cards end on their buttons */}
+        <ListingsLeft suffix={H.listingsLeft} className="is-center v2-roles-left" />
       </div>
     </section>
   );

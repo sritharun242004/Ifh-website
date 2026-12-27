@@ -154,6 +154,16 @@
   border-radius: 2px;
   background: var(--mint-2);
 }
+@media (max-width: 559px) {
+  .v2-rule-h {
+    display: block;
+    text-align: center;
+  }
+  .v2-rule-h::before,
+  .v2-rule-h::after {
+    content: none;
+  }
+}
 .v2-cats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -219,21 +229,13 @@
 }
 .v2-role p {
   flex: 1;
-  margin: 12px 0 16px;
+  margin: 12px 0 18px;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.45;
 }
-.v2-role-foot {
-  height: 50px; /* holds the free-listings line; same on both cards */
-}
-.v2-role-foot .v2-left {
-  margin-top: 12px;
-}
-@media (max-width: 420px) {
-  .v2-role-foot:empty {
-    display: none; /* stacked cards: no need to line buttons up */
-  }
+.v2-roles-left {
+  margin-top: 16px;
 }
 .v2-role .v2-btn {
   min-height: 46px;
@@ -244,8 +246,30 @@
   .v2-roles {
     grid-template-columns: 1fr;
   }
+  /* narrow cards: smaller chip so long names ("Accommodation") keep clear of the edge */
+  .v2-cat-body {
+    gap: 8px;
+    padding: 10px 10px 12px;
+  }
+  .v2-cat-body .v2-chip {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .v2-cat-body .v2-chip svg {
+    width: 16px;
+    height: 16px;
+  }
   .v2-cat-name {
-    font-size: 14px;
+    font-size: 13.5px;
+  }
+}
+/* smallest phones: icon above the name so long names ("Accommodation") get the full card width */
+@media (max-width: 374px) {
+  .v2-cat-body {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
   }
 }
 
@@ -831,9 +855,12 @@
 .v2-pick.is-dark em {
   border-top-color: rgba(255, 255, 255, 0.22);
 }
-@media (max-width: 360px) {
+@media (max-width: 559px) {
   .v2-start-cards {
     grid-template-columns: 1fr;
+  }
+  .v2-pick {
+    padding: 20px 18px 16px;
   }
 }
 
@@ -1148,9 +1175,8 @@
     font-size: 16px;
   }
   .v2-roles {
-    max-width: 820px;
-    margin: 20px auto 0;
-    gap: 18px;
+    margin-top: 20px;
+    gap: 16px;
   }
   .v2-role {
     padding: 22px;
@@ -1192,6 +1218,7 @@
     font-size: 18px;
   }
   .v2-hero-sub {
+    max-width: 44ch;
     margin-left: 0;
   }
   .v2-hero-photo {
@@ -1223,5 +1250,13 @@
   }
   .v2 .form-card.v2-success {
     padding: 28px;
+  }
+}
+
+/* Top bar on wide screens: same content edges as the sections below (1080px column + gutter). */
+@media (min-width: 1024px) {
+  .v2 .topbar {
+    padding-left: max(var(--gutter), calc(50% - 540px + var(--gutter)));
+    padding-right: max(var(--gutter), calc(50% - 540px + var(--gutter)));
   }
 }
